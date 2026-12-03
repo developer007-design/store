@@ -555,6 +555,145 @@ html.header-pinned body>.scroll-progress{opacity:1;visibility:visible}
   html.ios-chrome-browser body>.scroll-progress{top:0!important}
 }
 
+
+
+/* ===== Premium cart drawer ===== */
+.drawer-head{min-height:78px;padding:17px 24px 15px;background:linear-gradient(110deg,rgba(9,31,15,.99),rgba(7,23,11,.98));}
+.drawer-head h2{font-size:29px;line-height:1.05;letter-spacing:-.025em}
+#drawerCount{display:inline-flex;align-items:center;justify-content:center;min-width:27px;height:24px;padding:0 8px;border:1px solid rgba(232,196,95,.32);border-radius:99px;background:rgba(232,196,95,.09);font:700 10px Manrope, sans-serif;vertical-align:middle}
+.drawer-body{padding:20px 23px 24px;scrollbar-width:none}
+.cart-intro{padding:3px 1px 20px;margin-bottom:17px;border-bottom:1px solid rgba(232,194,88,.18)}
+.cart-intro-top{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:15px}
+.cart-eyebrow{font-size:9px;font-weight:850;letter-spacing:.19em;color:#d9bd69}
+.cart-secure{display:inline-flex;align-items:center;gap:5px;color:#aebda5;font-size:9px;font-weight:700;white-space:nowrap}
+.cart-secure span{display:grid;place-items:center;width:15px;height:15px;border-radius:50%;background:rgba(207,183,103,.15);color:#e7ce85;font-size:10px}
+.cart-intro h3{font:500 30px/1.02 "Cormorant Garamond",Georgia,serif;color:#fff5d9;letter-spacing:-.025em}
+.cart-intro h3 em{font-weight:600;color:#e8d9a8}
+.cart-intro>p{font-size:11px;line-height:1.5;color:#aebb9f;margin-top:9px}
+.cart-order-progress{display:flex;align-items:center;gap:7px;margin-top:17px;position:relative}
+.cart-progress-dot{width:7px;height:7px;border-radius:50%;background:#344b34;border:1px solid #627753}
+.cart-progress-dot.active{background:#e4c46d;border-color:#e4c46d;box-shadow:0 0 0 4px rgba(228,196,109,.12)}
+.cart-progress-line{width:35px;height:1px;background:linear-gradient(90deg,#dfc16e,rgba(223,193,110,.2))}
+.cart-order-progress small{margin-left:4px;color:#87957f;font-size:8px;letter-spacing:.13em;font-weight:800}
+.cart-order-progress small b{color:#e6d5a2;font-weight:800;margin-left:5px}
+.cart-product-card{border:1px solid rgba(226,190,91,.23);border-radius:18px;background:linear-gradient(145deg,rgba(21,48,26,.82),rgba(7,25,13,.92));padding:12px;box-shadow:0 15px 32px rgba(0,0,0,.18),inset 0 1px 0 rgba(255,255,255,.025)}
+.cart-line{display:grid;grid-template-columns:108px minmax(0,1fr);gap:14px;padding:0;border:0;min-width:0}
+.cart-product-visual{position:relative;width:108px;height:139px;border-radius:12px;overflow:hidden;background:radial-gradient(circle at 50% 45%,rgba(164,139,67,.2),rgba(7,21,11,.9) 70%);border:1px solid rgba(232,196,95,.16)}
+.cart-product-visual img{width:100%;height:100%;object-fit:cover;object-position:50% 50%;border:0;border-radius:0;filter:saturate(.92)}
+.cart-product-size{position:absolute;left:7px;bottom:7px;padding:4px 7px;border:1px solid rgba(242,218,153,.35);border-radius:99px;background:rgba(5,20,10,.78);backdrop-filter:blur(8px);font-size:8px;letter-spacing:.12em;color:#f3e3b4;font-weight:800}
+.cart-product-details{min-width:0;display:flex;flex-direction:column;align-items:flex-start;padding:3px 0 1px}
+.cart-product-brand{color:#d6bb70;font-size:8px;letter-spacing:.16em;font-weight:850;margin-bottom:6px}
+.cart-product-brand span{color:#66785b;margin:0 3px}
+.cart-product-details h3{font:600 19px/1.04 "Cormorant Garamond",Georgia,serif;color:#fff2cb;max-width:100%;overflow-wrap:anywhere}
+.cart-product-desc{font-size:9px;line-height:1.45;color:#aeba9f;margin-top:5px;overflow-wrap:anywhere}
+.cart-price-row{display:flex;align-items:baseline;gap:7px;flex-wrap:wrap;margin-top:9px}
+.cart-price-row strong{font-size:14px;color:#f3d98e;font-weight:850}
+.cart-price-row small{font-size:8px;color:#8e9e86}
+.cart-product-controls{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:auto;padding-top:10px}
+.cart-product-controls .qty-control{margin:0;background:rgba(3,14,7,.32);border-color:rgba(228,195,104,.26)}
+.cart-product-controls .qty-control button{width:26px;height:26px;font-size:14px}
+.cart-product-controls .qty-control b{font-size:10px;min-width:22px}
+.cart-product-controls .remove-line{font-size:9px;margin:0;color:#a7b39b;text-underline-offset:3px}
+.cart-included-note{display:flex;align-items:center;gap:11px;margin:15px 2px 12px;padding:12px 13px;border:1px solid rgba(222,191,102,.16);border-radius:13px;background:rgba(255,255,255,.025)}
+.cart-leaf-icon{width:29px;height:29px;display:grid;place-items:center;flex:none;border:1px solid rgba(232,196,95,.35);border-radius:50%;color:#e5c56f;font-size:17px}
+.cart-included-note strong{display:block;color:#e9dfbd;font-size:10px;font-weight:800}
+.cart-included-note small{display:block;color:#91a088;font-size:8px;line-height:1.4;margin-top:3px}
+.cart-trust-row{display:flex;gap:8px 13px;flex-wrap:wrap;padding:0 2px 4px;color:#9cae92;font-size:8px;font-weight:700}
+.drawer-foot{padding:17px 23px calc(17px + env(safe-area-inset-bottom));background:linear-gradient(180deg,rgba(7,24,12,.98),rgba(4,16,8,.995));border-top:1px solid rgba(232,194,88,.25);box-shadow:0 -10px 28px rgba(0,0,0,.16)}
+.cart-subtotal-row,.cart-delivery-row{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.cart-subtotal-row{font-size:14px;font-weight:850;color:#f5e8bd}
+.cart-subtotal-row strong{font-size:19px;color:#f5d986}
+.cart-subtotal-row small{font-size:9px;color:#91a187;font-weight:600;margin-left:5px}
+.cart-delivery-row{margin:5px 0 13px;font-size:9px;color:#9eac95}
+.cart-stock-warning{font-size:10px;color:#ffcfad;padding:8px 10px;border:1px solid rgba(255,169,128,.22);border-radius:9px;margin-bottom:10px}
+.cart-checkout-button{min-height:49px!important;border-radius:13px!important;letter-spacing:.02em!important;box-shadow:0 8px 24px rgba(195,151,50,.2)!important}
+.cart-checkout-button span{font-size:18px;transition:transform .2s}
+.cart-checkout-button:hover span{transform:translateX(4px)}
+.cart-footnote{display:flex;justify-content:center;align-items:center;gap:6px;margin-top:10px;color:#85947c;font-size:8px;letter-spacing:.015em}
+.cart-footnote span{color:#d9bd69}
+.cart-empty-premium{min-height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:26px 16px 45px}
+.cart-empty-art{width:112px;height:112px;display:grid;place-items:center;position:relative;margin-bottom:26px;border:1px solid rgba(230,194,99,.28);border-radius:50%;background:radial-gradient(circle,rgba(222,184,79,.13),rgba(8,26,13,.08) 68%)}
+.cart-empty-art:before,.cart-empty-art:after{content:"";position:absolute;border:1px solid rgba(230,194,99,.16);border-radius:50%;inset:9px;transform:rotateX(65deg) rotate(-25deg)}
+.cart-empty-art:after{inset:-7px;transform:rotateX(65deg) rotate(35deg)}
+.cart-empty-art span{font-size:36px;color:#e6ca7c;text-shadow:0 0 25px rgba(230,194,99,.28)}
+.cart-empty-premium .cart-eyebrow{margin-bottom:10px}
+.cart-empty-premium h3{font:500 31px/1.05 "Cormorant Garamond",Georgia,serif;color:#fff3d0}
+.cart-empty-premium p{max-width:270px;color:#aab89f;font-size:11px;line-height:1.6;margin:10px auto 18px}
+.cart-empty-meta{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;margin-bottom:22px}
+.cart-empty-meta span{font-size:8px;color:#d7c997;letter-spacing:.07em;text-transform:uppercase;border:1px solid rgba(229,194,99,.2);border-radius:99px;padding:7px 10px}
+.cart-empty-premium .btn-gold{min-height:46px;padding:12px 22px;font-size:11px}
+@media(max-width:700px){
+ .drawer-head{min-height:69px;padding:13px 18px 12px}
+ .drawer-head h2{font-size:26px}
+ .drawer-body{padding:15px 17px 18px}
+ .cart-intro{padding-bottom:15px;margin-bottom:13px}
+ .cart-intro h3{font-size:28px}
+ .cart-product-card{padding:10px;border-radius:15px}
+ .cart-line{grid-template-columns:96px minmax(0,1fr);gap:11px}
+ .cart-product-visual{width:96px;height:128px}
+ .cart-product-details h3{font-size:18px}
+ .cart-product-desc{font-size:8px}
+ .cart-product-controls{gap:8px;padding-top:8px}
+ .drawer-foot{padding:13px 17px calc(12px + env(safe-area-inset-bottom))}
+ .cart-checkout-button{min-height:47px!important}
+ .cart-included-note{margin-top:12px;padding:10px}
+ .cart-trust-row{gap:7px 10px}
+}
+@media(max-width:360px){
+ .cart-line{grid-template-columns:82px minmax(0,1fr);gap:9px}
+ .cart-product-visual{width:82px;height:116px}
+ .cart-product-details h3{font-size:16px}
+ .cart-intro h3{font-size:26px}
+ .cart-price-row{gap:4px}
+ .cart-subtotal-row{font-size:12px}
+}
+
+/* ===== Chrome mobile full-screen sheets =====
+   Do not combine visualViewport.offsetTop with 100dvh in ordinary browser tabs:
+   Chrome's moving browser controls can otherwise leave strips above and below overlays. */
+@media(max-width:700px){
+ html.android-chrome .overlay,
+ html.ios-chrome-browser .overlay,
+ html.android-chrome #loading-screen,
+ html.ios-chrome-browser #loading-screen{
+   top:0!important;left:0!important;right:0!important;bottom:auto!important;
+   width:100%!important;height:100dvh!important;min-height:100dvh!important;max-height:100dvh!important;
+ }
+ html.android-chrome .drawer,html.ios-chrome-browser .drawer{height:100%!important;max-height:100%!important}
+ html.android-chrome .checkout-modal,html.ios-chrome-browser .checkout-modal,
+ html.android-chrome .track-modal,html.ios-chrome-browser .track-modal,
+ html.android-chrome .repeat-modal,html.ios-chrome-browser .repeat-modal{
+   height:100%!important;max-height:100%!important;min-height:100%!important;
+ }
+ html.android-chrome .checkout-modal,html.ios-chrome-browser .checkout-modal{
+   transform:none!important;transition:opacity .2s ease!important;
+ }
+ html.android-chrome .drawer-head,html.ios-chrome-browser .drawer-head{padding-top:13px!important}
+ html.android-chrome .checkout-head,html.ios-chrome-browser .checkout-head{padding-top:16px!important}
+ html.android-chrome .drawer-foot,html.ios-chrome-browser .drawer-foot{padding-bottom:12px!important}
+ html.android-chrome .checkout-layout,html.ios-chrome-browser .checkout-layout{padding-bottom:13px!important}
+ html.android-chrome body.app-scroll-locked,
+ html.ios-chrome-browser body.app-scroll-locked{
+   position:static!important;top:auto!important;left:auto!important;right:auto!important;width:100%!important;
+   touch-action:auto!important;
+ }
+ html.android-chrome.chrome-keyboard-open .overlay,
+ html.ios-chrome-browser.chrome-keyboard-open .overlay,
+ html.android-chrome.chrome-keyboard-open #loading-screen,
+ html.ios-chrome-browser.chrome-keyboard-open #loading-screen{
+   top:var(--visual-viewport-top)!important;height:var(--visual-viewport-height)!important;
+   min-height:var(--visual-viewport-height)!important;max-height:var(--visual-viewport-height)!important;
+ }
+ html.android-chrome.chrome-keyboard-open .checkout-modal,
+ html.ios-chrome-browser.chrome-keyboard-open .checkout-modal,
+ html.android-chrome.chrome-keyboard-open .track-modal,
+ html.ios-chrome-browser.chrome-keyboard-open .track-modal,
+ html.android-chrome.chrome-keyboard-open .repeat-modal,
+ html.ios-chrome-browser.chrome-keyboard-open .repeat-modal{
+   height:100%!important;max-height:100%!important;min-height:100%!important;
+ }
+}
+
 </style>
 </head>
 <body>
@@ -823,6 +962,10 @@ let pageScrollLocked=false;
 let savedPageScrollY=0;
 let pendingScrollRestore=false;
 let scrollRestoreFrame=0;
+function isMobileChromeTab(){
+  const root=document.documentElement;
+  return root.classList.contains('android-chrome')||root.classList.contains('ios-chrome-browser');
+}
 function lock(){
   if(scrollRestoreFrame){cancelAnimationFrame(scrollRestoreFrame);scrollRestoreFrame=0;}
   if(pageScrollLocked)return;
@@ -831,7 +974,11 @@ function lock(){
   pageScrollLocked=true;
   document.documentElement.classList.add('app-scroll-locked');
   document.body.classList.add('app-scroll-locked');
-  document.body.style.top=`-${savedPageScrollY}px`;
+  /* Chrome's fixed-body scroll lock can become the containing block for fixed sheets
+     on some mobile builds, leaving visible strips above/below the cart and checkout.
+     Overflow locking is sufficient in Chrome; retain fixed-body locking for iOS Safari. */
+  if(isMobileChromeTab())document.body.style.top='';
+  else document.body.style.top=`-${savedPageScrollY}px`;
 }
 function unlockIfIdle(){
   if($$('.overlay.show').length||!pageScrollLocked)return;
@@ -860,21 +1007,60 @@ function openCart(){renderCart();openOverlay('#cartOverlay')}
 const closeCart=()=>closeOverlay('#cartOverlay');
 function renderCart(){
   updateBadges();
-  /* Inventory can change after a visitor last saved their cart. Never allow a stale,
-     sold-out cart to continue into checkout. */
+  /* Re-check inventory whenever the drawer is opened; a stale local cart must not
+     present a checkout action for an unavailable variant. */
   const canCheckout=!!state.variant&&Number(state.available)>0;
+  const count=cartCount();
+  const countLabel=count===1?'1 item':`${count} items`;
   if(!state.cart.length){
-    $('#cartBody').innerHTML='<div class="cart-empty"><div class="cart-empty-mark">✦</div><h3>Your cart is empty</h3><p>Add BARUBT Hair Care Essential Oil to get started.</p></div>';
-    $('#cartFoot').innerHTML=`<button type="button" class="btn-gold" id="cartContinue" style="width:100%">Continue shopping</button>`;
+    $('#cartBody').innerHTML=`
+      <div class="cart-empty-premium">
+        <div class="cart-empty-art"><span>✦</span><i></i></div>
+        <div class="cart-eyebrow">YOUR BOTANICAL RITUAL</div>
+        <h3>Your cart is waiting.</h3>
+        <p>Add BARUBT Rosemary + Batana Hair Care Oil to begin your routine.</p>
+        <div class="cart-empty-meta"><span>30ml dropper bottle</span><span>Cash on delivery</span></div>
+        <button type="button" class="btn-gold" id="cartContinue">Explore BARUBT <span aria-hidden="true">→</span></button>
+      </div>`;
+    $('#cartFoot').innerHTML='';
     $('#cartContinue').addEventListener('click',closeCart);return;
   }
-  $('#cartBody').innerHTML=state.cart.map((item,i)=>`<div class="cart-line"><img class="cart-product-image" src="${PRODUCT_CART_IMAGE}" alt="BARUBT Hair Care Essential Oil 30ml"><div><h3>${esc(productName)}</h3><p>Rosemary &amp; Batana Oil Extract · 30ml</p><div class="line-price">${money(item.unit_price_paisa*item.quantity)}</div><div><span class="qty-control"><button type="button" data-qty="-1" data-index="${i}" aria-label="Decrease quantity">−</button><b>${item.quantity}</b><button type="button" data-qty="1" data-index="${i}" aria-label="Increase quantity">+</button></span><button class="remove-line" data-remove="${i}">Remove</button></div></div></div>`).join('');
-  $('#cartFoot').innerHTML=`<div class="subtotal"><span>Subtotal</span><span>${money(cartSubtotal())}</span></div><div class="drawer-note">Delivery is calculated at checkout using your city. Pay cash on delivery.</div>${canCheckout?'':'<div class="drawer-note" role="status" style="color:#ffd0a8">This product is currently unavailable. Please try again later.</div>'}<button type="button" class="btn-gold" id="cartCheckout" style="width:100%" ${canCheckout?'':'disabled'}>Continue to Checkout →</button>`;
+  $('#cartBody').innerHTML=`
+    <div class="cart-intro">
+      <div class="cart-intro-top"><span class="cart-eyebrow">A THOUGHTFUL CHOICE</span><span class="cart-secure"><span aria-hidden="true">✓</span> Secure checkout</span></div>
+      <h3>Your hair-care ritual,<br><em>one step closer.</em></h3>
+      <p>Review your BARUBT essential before completing your order.</p>
+      <div class="cart-order-progress"><span class="cart-progress-dot active"></span><span class="cart-progress-line"></span><span class="cart-progress-dot"></span><small>YOUR BAG <b>${esc(countLabel)}</b></small></div>
+    </div>
+    <div class="cart-product-card">
+      ${state.cart.map((item,i)=>`<article class="cart-line">
+        <div class="cart-product-visual"><img class="cart-product-image" src="${PRODUCT_CART_IMAGE}" alt="BARUBT Hair Care Essential Oil bottle and box"><span class="cart-product-size">30 ML</span></div>
+        <div class="cart-product-details">
+          <div class="cart-product-brand">BARUBT <span>·</span> HAIR CARE</div>
+          <h3>${esc(productName)}</h3>
+          <p class="cart-product-desc">Rosemary &amp; Batana Oil Extract</p>
+          <div class="cart-price-row"><strong>${money(item.unit_price_paisa*item.quantity)}</strong><small>${money(item.unit_price_paisa)} / bottle</small></div>
+          <div class="cart-product-controls">
+            <span class="qty-control"><button type="button" data-qty="-1" data-index="${i}" aria-label="Decrease quantity">−</button><b aria-live="polite">${item.quantity}</b><button type="button" data-qty="1" data-index="${i}" aria-label="Increase quantity">+</button></span>
+            <button class="remove-line" type="button" data-remove="${i}">Remove</button>
+          </div>
+        </div>
+      </article>`).join('')}
+    </div>
+    <div class="cart-included-note"><span class="cart-leaf-icon" aria-hidden="true">✧</span><div><strong>Made for a considered routine</strong><small>Rosemary + Batana oil extract · 30ml dropper bottle</small></div></div>
+    <div class="cart-trust-row"><span>✓ Cash on delivery</span><span>✓ Order tracking</span><span>✓ WhatsApp contact</span></div>`;
+  $('#cartFoot').innerHTML=`
+    <div class="cart-subtotal-row"><span>Subtotal <small>${esc(countLabel)}</small></span><strong>${money(cartSubtotal())}</strong></div>
+    <div class="cart-delivery-row"><span>Delivery</span><span>Calculated at checkout</span></div>
+    ${canCheckout?'':'<div class="cart-stock-warning" role="status">This product is currently unavailable. Please try again later.</div>'}
+    <button type="button" class="btn-gold cart-checkout-button" id="cartCheckout" ${canCheckout?'':'disabled'}>Continue to checkout <span aria-hidden="true">→</span></button>
+    <div class="cart-footnote"><span aria-hidden="true">▣</span> Cash on delivery · Your order is confirmed securely</div>`;
   $$('[data-qty]',$('#cartBody')).forEach(b=>b.addEventListener('click',()=>{
     const it=state.cart[+b.dataset.index];if(!it)return;const n=it.quantity+Number(b.dataset.qty);
     if(n<1)state.cart.splice(+b.dataset.index,1);else it.quantity=Math.min(n,maxQty());
-    saveCart();renderCart()}));
-  $$('[data-remove]',$('#cartBody')).forEach(b=>b.addEventListener('click',()=>{state.cart.splice(+b.dataset.remove,1);saveCart();renderCart()}));
+    saveCart();renderCart();
+  }));
+  $$('[data-remove]',$('#cartBody')).forEach(b=>b.addEventListener('click',()=>{state.cart.splice(+b.dataset.remove,1);saveCart();renderCart();toast('Removed from your bag')}));
   $('#cartCheckout').addEventListener('click',()=>{closeCart();openCheckout()});
 }
 
@@ -1141,11 +1327,30 @@ function initReveals(){
 /* Safari's visual viewport changes as browser chrome and the software keyboard move.
    Keep full-screen sheets aligned to the visible area instead of the older 100vh layout viewport. */
 function syncViewportMetrics(){
+  const root=document.documentElement;
   const vv=window.visualViewport;
+  /* In mobile Chrome tabs, visualViewport.offsetTop can include browser-chrome
+     movement. Applying that offset while also using visualViewport.height produces
+     a matching blank strip at both ends of a fixed sheet. Use dynamic viewport units
+     during normal browsing; switch to visualViewport only when the software keyboard
+     is actually open so checkout inputs remain reachable. */
+  if(root.classList.contains('android-chrome')||root.classList.contains('ios-chrome-browser')){
+    const layoutH=window.innerHeight||root.clientHeight||1;
+    const keyboardOpen=!!(vv&&layoutH-vv.height>145&&vv.height<layoutH*.84);
+    root.classList.toggle('chrome-keyboard-open',keyboardOpen);
+    if(keyboardOpen){
+      root.style.setProperty('--visual-viewport-height',`${Math.max(1,Math.round(vv.height))}px`);
+      root.style.setProperty('--visual-viewport-top',`${Math.max(0,Math.round(vv.offsetTop||0))}px`);
+    }else{
+      root.style.setProperty('--visual-viewport-height','100dvh');
+      root.style.setProperty('--visual-viewport-top','0px');
+    }
+    return;
+  }
   const h=vv&&Number.isFinite(vv.height)?vv.height:window.innerHeight;
   const top=vv&&Number.isFinite(vv.offsetTop)?vv.offsetTop:0;
-  document.documentElement.style.setProperty('--visual-viewport-height',`${Math.max(1,Math.round(h))}px`);
-  document.documentElement.style.setProperty('--visual-viewport-top',`${Math.max(0,Math.round(top))}px`);
+  root.style.setProperty('--visual-viewport-height',`${Math.max(1,Math.round(h))}px`);
+  root.style.setProperty('--visual-viewport-top',`${Math.max(0,Math.round(top))}px`);
 }
 function initViewportMetrics(){
   syncViewportMetrics();
@@ -1318,7 +1523,7 @@ function applyPlatformHeaderInsets(){
   const standalone=!!(window.matchMedia&&window.matchMedia('(display-mode: standalone)').matches)||navigator.standalone===true;
   const isAndroidChrome=/Android/i.test(ua)&&/Chrome\/\d+/i.test(ua)&&!/(EdgA|OPR|SamsungBrowser)/i.test(ua);
   const isIOSChrome=/(iPhone|iPad|iPod)/i.test(ua)&&/CriOS\/\d+/i.test(ua);
-  if(isAndroidChrome)document.documentElement.classList.add('android-chrome');
+  if(isAndroidChrome&&!standalone)document.documentElement.classList.add('android-chrome');
   if(isIOSChrome&&!standalone)document.documentElement.classList.add('ios-chrome-browser');
 }
 async function init(){
