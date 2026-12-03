@@ -549,8 +549,10 @@ html.header-pinned body>.scroll-progress{opacity:1;visibility:visible}
    Chrome already reserves its browser chrome area; adding env(safe-area-inset-top)
    here can make the header appear to have a duplicated top gap. */
 @media(max-width:700px){
-  html.android-chrome .site-header{padding-top:0!important;margin-top:0!important}
-  html.android-chrome body>.scroll-progress{top:0!important}
+  html.android-chrome .site-header,
+  html.ios-chrome-browser .site-header{padding-top:0!important;margin-top:0!important}
+  html.android-chrome body>.scroll-progress,
+  html.ios-chrome-browser body>.scroll-progress{top:0!important}
 }
 
 </style>
@@ -1308,12 +1310,16 @@ function hideLoader(){
   },550);
 }
 function applyPlatformHeaderInsets(){
-  /* Android Chrome reports a safe-area inset in some display modes. The page already
-     starts below Chrome's browser UI, so adding that inset to the sticky header creates
-     a second blank strip above the navigation. Keep iOS Safari's safe-area behavior. */
+  /* Mobile browsers already reserve their browser-chrome area. Some Chrome builds
+     also expose a non-zero safe-area inset inside the page viewport, which would
+     duplicate the space above the sticky header. Keep Safari and standalone/PWA
+     safe-area handling intact; target only normal Chrome browser tabs. */
   const ua=navigator.userAgent||'';
+  const standalone=!!(window.matchMedia&&window.matchMedia('(display-mode: standalone)').matches)||navigator.standalone===true;
   const isAndroidChrome=/Android/i.test(ua)&&/Chrome\/\d+/i.test(ua)&&!/(EdgA|OPR|SamsungBrowser)/i.test(ua);
+  const isIOSChrome=/(iPhone|iPad|iPod)/i.test(ua)&&/CriOS\/\d+/i.test(ua);
   if(isAndroidChrome)document.documentElement.classList.add('android-chrome');
+  if(isIOSChrome&&!standalone)document.documentElement.classList.add('ios-chrome-browser');
 }
 async function init(){
   applyPlatformHeaderInsets();
