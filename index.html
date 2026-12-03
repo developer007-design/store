@@ -545,6 +545,13 @@ html.header-pinned body>.scroll-progress{opacity:1;visibility:visible}
 @media(max-width:700px){.announcement{font-size:8px;letter-spacing:.09em;padding:0 8px;line-height:28px}}
 @media(max-width:360px){.announcement{font-size:7px;letter-spacing:.045em}}
 @media(prefers-reduced-motion:reduce){.scroll-progress,.scroll-progress>span{transition:none!important}}
+/* Android Chrome: do not add the display cutout inset above the sticky main bar.
+   Chrome already reserves its browser chrome area; adding env(safe-area-inset-top)
+   here can make the header appear to have a duplicated top gap. */
+@media(max-width:700px){
+  html.android-chrome .site-header{padding-top:0!important;margin-top:0!important}
+  html.android-chrome body>.scroll-progress{top:0!important}
+}
 
 </style>
 </head>
@@ -1300,7 +1307,16 @@ function hideLoader(){
     initResultCounter();
   },550);
 }
+function applyPlatformHeaderInsets(){
+  /* Android Chrome reports a safe-area inset in some display modes. The page already
+     starts below Chrome's browser UI, so adding that inset to the sticky header creates
+     a second blank strip above the navigation. Keep iOS Safari's safe-area behavior. */
+  const ua=navigator.userAgent||'';
+  const isAndroidChrome=/Android/i.test(ua)&&/Chrome\/\d+/i.test(ua)&&!/(EdgA|OPR|SamsungBrowser)/i.test(ua);
+  if(isAndroidChrome)document.documentElement.classList.add('android-chrome');
+}
 async function init(){
+  applyPlatformHeaderInsets();
   $('#year').textContent=new Date().getFullYear();
   initViewportMetrics();initOverlayScrollContainment();setBrowserTheme(true);lock();
   lockPageZoom();updateTrackingIndicator();
