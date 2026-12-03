@@ -554,6 +554,12 @@ html.header-pinned body>.scroll-progress{opacity:1;visibility:visible}
   html.android-chrome body>.scroll-progress,
   html.ios-chrome-browser body>.scroll-progress{top:0!important}
 }
+/* iOS Safari sticky headers can detach from the visible viewport as its browser
+   chrome expands/collapses. Pin only after the announcement has scrolled away.
+   A spacer preserves the document flow, so the page never jumps when pinning. */
+html.ios-safari .site-header{position:relative!important;top:auto!important}
+html.ios-safari.header-pinned .site-header{position:fixed!important;top:0!important;left:0!important;right:0!important;width:100%!important;z-index:80!important}
+html.ios-safari #siteHeaderSpacer{display:block;height:0;pointer-events:none}
 
 
 
@@ -718,6 +724,7 @@ html.header-pinned body>.scroll-progress{opacity:1;visibility:visible}
     </div>
   </div>
 </header>
+<div id="siteHeaderSpacer" aria-hidden="true"></div>
 <main id="top">
   <section class="container hero">
     <div class="hero-copy">
@@ -1446,11 +1453,12 @@ function initResultCounter(){
 }
 function initScrollPolish(){
   const fill=$('#scrollProgressFill');
-  const progress=fill?.closest('.scroll-progress');
   const header=$('.site-header');
+  const spacer=$('#siteHeaderSpacer');
   const doc=document.documentElement;
   const root=document.scrollingElement||doc;
-  let raf=0,resizeObserver=null,lastTop=0;
+  const safariFixedHeader=doc.classList.contains('ios-safari');
+  let raf=0,resizeObserver=null,lastTop=0,headerDocumentTop=null;
 
   const readPageTop=()=>{
     /* While a sheet is open the body is fixed. Preserve the last real page offset. */
@@ -1469,9 +1477,18 @@ function initScrollPolish(){
     const pct=max>0?Math.max(0,Math.min(1,top/max)):0;
     if(fill)fill.style.transform=`scaleX(${pct.toFixed(4)})`;
 
-    /* Show the reading line only once the main header has reached the top of the viewport.
-       This keeps it visually attached to the header and prevents it floating over the announcement. */
-    const pinned=!!header&&!pageScrollLocked&&top>2&&header.getBoundingClientRect().top<=1;
+    /* Measure the header's natural document position only while it is in normal flow.
+       This avoids depending on Safari's sticky getBoundingClientRect() during toolbar motion. */
+    if(header && headerDocumentTop===null && !pageScrollLocked){
+      headerDocumentTop=header.getBoundingClientRect().top+top;
+    }else if(header && !pageScrollLocked && !doc.classList.contains('header-pinned')){
+      headerDocumentTop=header.getBoundingClientRect().top+top;
+    }
+    const pinned=!!header&&headerDocumentTop!==null&&top>=Math.max(0,headerDocumentTop-1);
+    const wasPinned=doc.classList.contains('header-pinned');
+    if(safariFixedHeader&&spacer&&pinned!==wasPinned){
+      spacer.style.height=pinned?`${header.offsetHeight}px`:'0px';
+    }
     doc.classList.toggle('header-pinned',pinned);
   };
   const schedule=()=>{if(!raf)raf=requestAnimationFrame(update)};
@@ -1521,10 +1538,13 @@ function applyPlatformHeaderInsets(){
      safe-area handling intact; target only normal Chrome browser tabs. */
   const ua=navigator.userAgent||'';
   const standalone=!!(window.matchMedia&&window.matchMedia('(display-mode: standalone)').matches)||navigator.standalone===true;
+  const iosDevice=/(iPhone|iPad|iPod)/i.test(ua)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
   const isAndroidChrome=/Android/i.test(ua)&&/Chrome\/\d+/i.test(ua)&&!/(EdgA|OPR|SamsungBrowser)/i.test(ua);
-  const isIOSChrome=/(iPhone|iPad|iPod)/i.test(ua)&&/CriOS\/\d+/i.test(ua);
+  const isIOSChrome=iosDevice&&/CriOS\/\d+/i.test(ua);
+  const isIOSSafari=iosDevice&&/Safari/i.test(ua)&&!/(CriOS|FxiOS|EdgiOS|OPiOS|DuckDuckGo)/i.test(ua);
   if(isAndroidChrome&&!standalone)document.documentElement.classList.add('android-chrome');
   if(isIOSChrome&&!standalone)document.documentElement.classList.add('ios-chrome-browser');
+  if(isIOSSafari&&!standalone)document.documentElement.classList.add('ios-safari');
 }
 async function init(){
   applyPlatformHeaderInsets();
