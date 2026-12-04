@@ -2,8 +2,8 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<script>(function(){try{if(window.navigator.standalone===true||(window.matchMedia&&window.matchMedia("(display-mode: standalone)").matches))document.documentElement.classList.add("is-standalone")}catch(e){}})();</script>
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover, interactive-widget=resizes-content">
+<script>(function(){try{if(window.navigator.standalone===true||(window.matchMedia&&window.matchMedia("(display-mode: standalone)").matches))document.documentElement.classList.add("is-standalone");var ua=navigator.userAgent||"";var ios=/iP(hone|ad|od)/.test(ua)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);if(!ios)document.documentElement.classList.add("vv-css")}catch(e){}})();</script>
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="BARUBT">
@@ -626,6 +626,15 @@ html.is-standalone{--safe-top:env(safe-area-inset-top,0px)}
 .track-contact-rows a{color:#fff2c5;font-size:14px;font-weight:700;text-decoration:underline;text-underline-offset:3px}
 .track-actions{margin-top:8px}
 .track-actions .btn-gold,.track-actions .btn-ghost{display:flex;align-items:center;justify-content:center;width:100%;margin-top:10px;text-decoration:none}
+/* ===== full-screen layers on Chrome/Android and other non-iOS browsers ===== */
+/* The cart, checkout, tracking and loading layers fill the real fixed viewport (inset:0) instead of using visualViewport numbers,
+   which differ from Chrome's fixed area while the address bar moves or when the page draws under system bars. iOS keeps its existing sizing. */
+html.vv-css .overlay,html.vv-css #loading-screen{top:0;right:0;bottom:0;left:0;width:100%;height:auto;max-height:none;min-height:0}
+@media(max-width:700px){
+  html.vv-css .checkout-modal,html.vv-css .track-modal,html.vv-css .repeat-modal{height:100%;max-height:100%}
+}
+/* keep the last form controls clear of the system navigation bar */
+.checkout-modal:after,.track-modal:after{content:"";display:block;height:env(safe-area-inset-bottom,0px)}
 </style>
 </head>
 <body>
