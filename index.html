@@ -3,6 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<script>(function(){try{if(window.navigator.standalone===true||(window.matchMedia&&window.matchMedia("(display-mode: standalone)").matches))document.documentElement.classList.add("is-standalone")}catch(e){}})();</script>
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="BARUBT">
@@ -370,10 +371,11 @@ body{font-family:var(--body);letter-spacing:-.012em}
 
 
 /* ===== iOS Safari + app-shell hardening ===== */
-:root{--visual-viewport-height:100dvh;--visual-viewport-top:0px;color-scheme:dark}
+:root{--safe-top:0px;--visual-viewport-height:100dvh;--visual-viewport-top:0px;color-scheme:dark}
 html{background:#06150a;-webkit-text-size-adjust:100%;text-size-adjust:100%;overscroll-behavior-y:none}
 body{background-color:#07180d;-webkit-text-size-adjust:100%;text-size-adjust:100%;overscroll-behavior-y:none;-webkit-tap-highlight-color:transparent}
-.site-header{padding-top:env(safe-area-inset-top)}
+
+.site-header{padding-top:var(--safe-top)}
 #loading-screen{position:fixed;inset-inline:0;top:var(--visual-viewport-top);width:100%;height:var(--visual-viewport-height);min-height:var(--visual-viewport-height);background:#06150a;z-index:2000;overflow:hidden;overscroll-behavior:contain}
 .overlay{position:fixed;inset:auto 0 auto;top:var(--visual-viewport-top);width:100%;height:var(--visual-viewport-height);max-height:var(--visual-viewport-height);min-height:var(--visual-viewport-height);background:rgba(2,9,4,.965);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);overscroll-behavior:contain;overflow:hidden;isolation:isolate}
 .drawer{height:100%;max-height:100%;min-height:0;overflow:hidden}
@@ -391,7 +393,7 @@ button,a,[role=button]{touch-action:manipulation}
 .drawer-body,.checkout-modal,#trackContent,.repeat-modal{-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
 @media(max-width:700px){
   .drawer{width:100%;border-left:0}
-  .drawer-head{padding-top:max(22px,env(safe-area-inset-top))}
+  .drawer-head{padding-top:max(22px,var(--safe-top))}
   .drawer-foot{padding-bottom:calc(20px + env(safe-area-inset-bottom))}
   .track-wrap{padding-bottom:calc(22px + env(safe-area-inset-bottom))}
   .checkout-layout{padding-bottom:calc(13px + env(safe-area-inset-bottom))}
@@ -401,11 +403,11 @@ button,a,[role=button]{touch-action:manipulation}
   .track-modal{height:var(--visual-viewport-height);max-height:var(--visual-viewport-height);width:100%;border-radius:0;border:0}
   #trackContent{max-height:calc(var(--visual-viewport-height) - 70px)}
   .repeat-modal{height:var(--visual-viewport-height);max-height:var(--visual-viewport-height);width:100%;border-radius:0;border:0}
-  .checkout-head{padding-top:max(16px,env(safe-area-inset-top))}
+  .checkout-head{padding-top:max(16px,var(--safe-top))}
 }
 @media(display-mode:standalone){
   body{padding-top:0}
-  .site-header{padding-top:env(safe-area-inset-top)}
+  .site-header{padding-top:var(--safe-top)}
   .footer{padding-bottom:calc(95px + env(safe-area-inset-bottom))}
 }
 @media(prefers-reduced-motion:reduce){.overlay,.drawer,.checkout-modal{transition:none!important}}
@@ -534,7 +536,7 @@ html,body{overflow-x:clip!important}
 /* Kept outside the sticky header: Safari can otherwise treat fixed descendants of a filtered
    sticky element as if they were attached to that element and shift the progress line on scroll. */
 body>.scroll-progress{
-  position:fixed!important;top:env(safe-area-inset-top,0px);left:0;right:0;width:100%;height:3px;
+  position:fixed!important;top:var(--safe-top,0px);left:0;right:0;width:100%;height:3px;
   display:block;z-index:90;overflow:hidden;pointer-events:none;
   background:rgba(232,196,95,.12);opacity:0;visibility:hidden;
   transition:opacity .16s ease,visibility .16s ease;
@@ -552,7 +554,7 @@ html.header-pinned body>.scroll-progress{opacity:1;visibility:visible}
 /* ===== audit fixes (no visual change) ===== */
 .sr-only{position:absolute!important;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
 .skip-link{position:fixed;left:12px;top:-100px;z-index:3000;background:#f2d57f;color:#17200d;padding:12px 16px;border-radius:12px;font-weight:800;font-size:13px}
-.skip-link:focus{top:max(12px,env(safe-area-inset-top))}
+.skip-link:focus{top:max(12px,var(--safe-top))}
 main:focus{outline:none}
 /* repeat-order prompt must sit above checkout/track sheets */
 .overlay#repeatOrderOverlay{z-index:110}
@@ -562,7 +564,7 @@ main:focus{outline:none}
 .footer-links a,.footer-links button{position:relative}
 .footer-links a:after,.footer-links button:after{content:"";position:absolute;top:-14px;bottom:-14px;left:-6px;right:-6px}
 /* home-screen app: keep announcement bar below the status bar / notch */
-@media(display-mode:standalone){body{padding-top:env(safe-area-inset-top,0px)}}
+html.is-standalone body{padding-top:var(--safe-top)}
 /* older iOS fallbacks for `inset` (same values) */
 body:before{top:0;right:0;bottom:0;left:0}
 .hero:before{top:0;bottom:0}
@@ -598,6 +600,32 @@ body:before{top:0;right:0;bottom:0;left:0}
 /* safety net used by the script only if sticky is detected as broken */
 html.header-fixed .site-header{position:fixed!important;left:0;right:0;width:100%}
 #headerSpacer{display:block;width:100%;pointer-events:none}
+/* top safe area applies only to installed/home-screen mode */
+html.is-standalone{--safe-top:env(safe-area-inset-top,0px)}
+/* ===== order tracking result: status tones, notes, contact, actions ===== */
+.pill.tone-primary{}
+.pill.tone-success{background:rgba(112,200,128,.14);border-color:#79cf8a;color:#a6e6b2}
+.pill.tone-warning{background:rgba(242,184,75,.14);border-color:#f2b84b;color:#ffd58a}
+.pill.tone-danger{background:rgba(229,100,80,.12);border-color:#e58b7a;color:#ffb3a4}
+.pill.tone-neutral{background:rgba(190,200,185,.1);border-color:#aab3a0;color:#cfd6c6}
+.track-step.current.tone-success .track-dot{background:#79cf8a;border-color:#79cf8a;color:#0d2012}
+.track-step.current.tone-warning .track-dot{background:#f2b84b;border-color:#f2b84b;color:#2a1a02;box-shadow:0 0 0 5px rgba(242,184,75,.16)}
+.track-step.current.tone-danger .track-dot{background:#e58b7a;border-color:#e58b7a;color:#2a0d08;box-shadow:0 0 0 5px rgba(229,100,80,.16)}
+.track-step.current.tone-neutral .track-dot{background:#aab3a0;border-color:#aab3a0;color:#14200e;box-shadow:0 0 0 5px rgba(190,200,185,.14)}
+.track-step.current.tone-warning b{color:#ffd58a}.track-step.current.tone-danger b{color:#ffb3a4}.track-step.current.tone-success b{color:#a6e6b2}
+.track-note{margin:14px 0 0;font-size:13px;line-height:1.55;color:#d9ddc8}
+.track-note+.track-note{margin-top:6px;color:#aebba5}
+.track-note-line{font-size:12.5px;line-height:1.5;color:#cfd6c6}
+.mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;letter-spacing:.02em}
+.track-courier.compact{background:rgba(255,255,255,.03);border-color:rgba(229,193,88,.12)}
+.track-courier.compact .btn-ghost{margin-top:10px;font-size:12px}
+.track-contact{margin-top:14px;padding:14px;border-radius:13px;border:1px solid rgba(229,193,88,.2);background:rgba(226,190,84,.06)}
+.track-contact>b{display:block;font-size:13px;color:#f4dc9a;margin-bottom:8px}
+.track-contact-rows{display:grid;gap:8px}
+.track-contact-rows small{display:block;font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:#aebba5}
+.track-contact-rows a{color:#fff2c5;font-size:14px;font-weight:700;text-decoration:underline;text-underline-offset:3px}
+.track-actions{margin-top:8px}
+.track-actions .btn-gold,.track-actions .btn-ghost{display:flex;align-items:center;justify-content:center;width:100%;margin-top:10px;text-decoration:none}
 </style>
 </head>
 <body>
@@ -1133,14 +1161,61 @@ async function lookupOrder(reference,phone){
   const data=await api(TRACK_PATH(reference,phone),{
     method:'GET',timeout:15000,cache:'no-store'
   });
-  if(!data||data.reference!==reference||!Array.isArray(data.steps)){
+  if(!data||typeof data!=='object'||data.reference!==reference){
     throw new ApiError('The tracking service returned an incomplete order status. Please try again.','bad_tracking',502);
   }
+  /* steps is rendered exactly as received; a missing list degrades to "Status unavailable" instead of an error */
+  data.steps=Array.isArray(data.steps)?data.steps.filter(x=>x&&typeof x==='object'):[];
   return data;
+}
+/* ---------- order status presentation ---------- */
+const STATUS_INFO={
+  placed:{label:'Order placed',tone:'primary',copy:'We\u2019ve received your order and will confirm it shortly.'},
+  confirmed:{label:'Confirmed',tone:'primary',copy:'Your order is confirmed. We\u2019re preparing it for dispatch.'},
+  packed:{label:'Packed',tone:'primary',copy:'Your order has been packed and is ready to be shipped.'},
+  dispatched:{label:'Shipped',tone:'primary',copy:'Your order is on its way.'},
+  delivered:{label:'Delivered',tone:'success',copy:''},
+  delivery_failed:{label:'Delivery failed',tone:'warning',copy:'We attempted to deliver your order but couldn\u2019t reach you. Please contact us to arrange a re-delivery.'},
+  returned:{label:'Returned',tone:'neutral',copy:'Your order was returned to our warehouse. If you need help, please contact us.'},
+  cancelled:{label:'Cancelled',tone:'danger',copy:'This order has been cancelled. If you have questions, please contact us.'}
+};
+function statusInfo(raw){
+  const key=String(raw||'placed').toLowerCase();
+  if(STATUS_INFO[key])return {key,...STATUS_INFO[key]};
+  const nice=key.replace(/[_-]+/g,' ').trim();
+  return {key,label:nice?nice.charAt(0).toUpperCase()+nice.slice(1):'Status update',tone:'neutral',copy:'Here\u2019s the latest update on your order.'};
+}
+/* store contact details come from the existing storefront config; nothing is shown if they are unavailable */
+let storeContact=null,storeContactP=null;
+function pickContact(cfg){
+  const c=cfg&&typeof cfg==='object'?cfg:{};
+  const layers=[c.store,c.storefront,c.settings,c.contact,c].filter(x=>x&&typeof x==='object');
+  const f=(...keys)=>{for(const o of layers)for(const k of keys){const v=o[k];if(typeof v==='string'&&v.trim())return v.trim()}return ''};
+  return {name:f('store_name','name','brand_name'),phone:f('contact_phone','support_phone','store_phone','phone'),whatsapp:f('whatsapp_number','whatsapp','contact_whatsapp','support_whatsapp'),email:f('contact_email','support_email','store_email','email')};
+}
+function getStoreContact(){
+  if(storeContact)return Promise.resolve(storeContact);
+  if(!storeContactP)storeContactP=api('/api/v1/storefront/config',{timeout:4000}).then(cfg=>{storeContact=pickContact(cfg);return storeContact}).catch(()=>{storeContactP=null;return {name:'',phone:'',whatsapp:'',email:''}});
+  return storeContactP;
+}
+const waDigits=v=>{let d=String(v||'').replace(/\D/g,'');if(d.startsWith('00'))d=d.slice(2);if(d.startsWith('0'))d='92'+d.slice(1);return d};
+const telHref=v=>{const t=String(v||'').replace(/[^\d+]/g,'');return t?'tel:'+t:''};
+function scrollParent(el){
+  for(let p=el&&el.parentElement;p;p=p.parentElement){const o=getComputedStyle(p).overflowY;if((o==='auto'||o==='scroll')&&p.scrollHeight>p.clientHeight)return p}
+  return document.scrollingElement||document.documentElement;
+}
+function trackAnother(){
+  const out=$('#trackResult');if(out)out.innerHTML='';
+  const e=$('#trackError');if(e)e.textContent='';
+  const r=$('#trackRef');if(r){r.value='';try{r.focus({preventScroll:true})}catch{}scrollParent(r).scrollTo({top:0,behavior:'smooth'})}
+}
+function browseProducts(){
+  closeOverlay('#trackOverlay');
+  setTimeout(()=>{const b=$('#buy');if(b)b.scrollIntoView({behavior:'smooth',block:'start'})},320);
 }
 function renderTrackForm(ref='',phone=''){
   const recent=getRecentOrders();
-  const recentMarkup=recent.length?`<section class="recent-orders"><div class="recent-orders-head"><strong>Recent orders</strong><small>Saved on this device</small></div>${recent.map((o,i)=>`<button type="button" class="recent-order" data-recent-order="${i}"><b>${esc(o.reference)}</b><small>${esc(fmtDate(o.placedAt)||'Recently placed')}</small><em>${esc(String(o.status||'placed').replace(/_/g,' '))} · Track →</em></button>`).join('')}</section>`:'';
+  const recentMarkup=recent.length?`<section class="recent-orders"><div class="recent-orders-head"><strong>Recent orders</strong><small>Saved on this device</small></div>${recent.map((o,i)=>`<button type="button" class="recent-order" data-recent-order="${i}"><b>${esc(o.reference)}</b><small>${esc(fmtDate(o.placedAt)||'Recently placed')}</small><em>${esc(statusInfo(o.status).label)} · Track →</em></button>`).join('')}</section>`:'';
   $('#trackContent').innerHTML=`<div class="track-wrap">${recentMarkup}
     <form id="trackForm" class="form-panel" novalidate>
       <h3>Find your order</h3>
@@ -1164,50 +1239,116 @@ function openTrack(ref='',phone='',auto=false){
   renderTrackForm(chosenRef,chosenPhone);openOverlay('#trackOverlay');closeMenu();
   if(auto&&chosenRef&&chosenPhone)runTrack(chosenRef,chosenPhone);
 }
-async function runTrack(refRaw,phoneRaw){
-  const out=$('#trackResult'),errEl=$('#trackError');errEl.textContent='';out.innerHTML='';
+async function runTrack(refRaw,phoneRaw,{refresh=false}={}){
+  const out=$('#trackResult'),errEl=$('#trackError');errEl.textContent='';
+  const scroller=refresh?scrollParent(out):null,keepTop=scroller?scroller.scrollTop:0;
+  if(!refresh)out.innerHTML='';
   const reference=String(refRaw||'').trim().toUpperCase();
   const phone=normPhone(phoneRaw);
   if(!/^ORD-[A-Z0-9]{10}$/.test(reference))return errEl.textContent='Enter the complete order reference, for example ORD-XXXXXXXXXX.';
   if(!validPhone(phone))return errEl.textContent='Enter the same WhatsApp number used at checkout (10–15 digits).';
-  const btn=$('#trackBtn');btn.disabled=true;btn.textContent='Finding your order…';
+  const btn=$('#trackBtn');btn.disabled=true;btn.textContent='Looking up order…';
+  const rb=$('#refreshTrack');if(rb){rb.disabled=true;rb.textContent='Refreshing…'}
   try{
     const data=await lookupOrder(reference,phone);
     rememberRecentOrder(reference,phone,data);
-    out.innerHTML=renderStatus(data);
-    $('#refreshTrack')?.addEventListener('click',()=>runTrack(reference,phone));
+    const info=statusInfo(data.order_status);
+    const needsStore=['delivered','cancelled','delivery_failed','returned'].includes(info.key);
+    const contact=needsStore?await getStoreContact():(storeContact||{});
+    if(!$('#trackResult'))return;
+    out.innerHTML=renderStatus(data,contact);
+    $('#refreshTrack')?.addEventListener('click',()=>runTrack(reference,phone,{refresh:true}));
+    $$('[data-track-another]',out).forEach(b=>b.addEventListener('click',trackAnother));
+    $$('[data-track-shop]',out).forEach(b=>b.addEventListener('click',browseProducts));
+    if(scroller)scroller.scrollTop=keepTop; /* refresh keeps the reading position */
   }catch(e){
     if(e.status===429){
-      const wait=e.retryAfter?` Try again in ${esc(e.retryAfter)} seconds.`:' Please try again shortly.';
-      errEl.textContent='Too many tracking attempts.'+wait;
+      const secs=Math.ceil(Number(e.retryAfter));
+      errEl.textContent='Too many attempts. '+(secs>0?`Please wait ${secs} seconds and try again.`:'Please wait a minute and try again.');
     }else if(e.status===404||e.code==='NOT_FOUND'){
       /* The Worker intentionally makes unknown references and phone mismatches indistinguishable. */
       errEl.textContent='We couldn’t find an order with those details. Check the reference and use the same mobile number entered at checkout.';
+    }else if(e.code==='network'||e.code==='timeout'){
+      errEl.textContent='Could not reach the store. Please try again.';
+    }else if(e.status>=500){
+      errEl.textContent='Something went wrong on our end. Please try again.';
     }else{
-      errEl.textContent=e.message||'Tracking is temporarily unavailable. Please try again.';
+      errEl.textContent='Tracking is temporarily unavailable. Please try again.';
     }
-  }finally{btn.disabled=false;btn.textContent='Track order'}
+  }finally{
+    btn.disabled=false;btn.textContent='Track order';
+    const r2=$('#refreshTrack');if(r2){r2.disabled=false;r2.textContent='Refresh status ↻'}
+  }
 }
 function fmtDate(d){
   if(!d)return '';
   const x=new Date(d);return isNaN(x)?'':x.toLocaleString('en-PK',{day:'numeric',month:'short',year:'numeric',hour:'numeric',minute:'2-digit'});
 }
-function renderStatus(data){
-  const status=String(data.order_status||'placed').toLowerCase();
-  const statusLabel=TRACK_STEPS_LABELS[status]||status.replace(/_/g,' ');
-  const terminalBad=['cancelled','returned','delivery_failed'].includes(status);
-  const steps=(data.steps||[]).map((step,i)=>`<li class="track-step ${step.completed?'completed':''} ${step.current?'current':''}">
-    <span class="track-dot">${step.completed?'✓':i+1}</span>
+function renderStatus(data,contact={}){
+  const info=statusInfo(data.order_status),status=info.key;
+  const steps=Array.isArray(data.steps)?data.steps:[];
+  const mark={cancelled:'✕',delivery_failed:'!',returned:'↩'};
+  const stepsHtml=steps.length?`<ol class="track-steps">${steps.map((step,i)=>{
+    const cur=!!step.current,tone=cur&&info.tone!=='primary'?` tone-${info.tone}`:'';
+    const dot=cur&&step.key===status&&mark[status]?mark[status]:(step.completed?'✓':i+1);
+    return `<li class="track-step ${step.completed?'completed':''} ${cur?'current':''}${tone}">
+    <span class="track-dot">${dot}</span>
     <div><b>${esc(step.label||TRACK_STEPS_LABELS[step.key]||'Order update')}</b>${step.timestamp?`<small>${esc(fmtDate(step.timestamp))}</small>`:''}</div>
-  </li>`).join('');
-  const courier=data.courier&&data.courier.name?data.courier:null;
-  const courierUrl=courier?.url&&/^https?:\/\//i.test(courier.url)?courier.url:null;
+  </li>`}).join('')}</ol>`:'<p class="track-note">Status unavailable.</p>';
+
+  /* body copy */
+  let note=info.copy?`<p class="track-note">${esc(info.copy)}</p>`:'';
+  if(status==='delivered'){
+    const ds=steps.find(x=>x.key==='delivered'&&x.completed&&x.timestamp),when=ds?fmtDate(ds.timestamp):'';
+    note=`<p class="track-note">${when?`Delivered on ${esc(when)}. `:'Delivered. '}We hope you love it!</p><p class="track-note">Thank you for shopping with ${esc(contact.name||'BARUBT')}.</p>`;
+  }
+
+  /* courier: only once an order has shipped (or failed delivery after shipping) */
+  let courierHtml='';
+  if(['dispatched','delivered','delivery_failed'].includes(status)){
+    const c=data.courier&&typeof data.courier==='object'?data.courier:null;
+    const name=c?String(c.name||'').trim():'',tid=c?String(c.tracking_id||'').trim():'';
+    const url=c&&typeof c.url==='string'&&/^https?:\/\//i.test(c.url.trim())?c.url.trim():null;
+    if(name||tid||url){
+      courierHtml=`<div class="track-courier${status==='dispatched'?'':' compact'}"><div class="track-meta" style="margin:0">${name?`<div><small>Courier</small><strong>${esc(name)}</strong></div>`:''}${tid?`<div><small>Tracking number</small><strong class="mono">${esc(tid)}</strong></div>`:''}</div>${url?`<a class="btn-ghost" href="${esc(url)}" target="_blank" rel="noopener noreferrer">Track on courier site ↗</a>`:''}</div>`;
+    }else if(status==='dispatched'){
+      courierHtml='<div class="track-courier"><div class="track-note-line">Courier details will appear here once your order is picked up.</div></div>';
+    }
+  }
+
+  /* contact details only where the customer may need to reach the store */
+  let contactHtml='',waHref='',telLink='';
+  if(contact.whatsapp&&waDigits(contact.whatsapp))waHref='https://wa.me/'+waDigits(contact.whatsapp);
+  if(contact.phone)telLink=telHref(contact.phone);
+  if(['cancelled','delivery_failed','returned'].includes(status)){
+    const rows=[];
+    if(contact.phone&&telLink)rows.push(`<div><small>Phone</small><a href="${esc(telLink)}">${esc(contact.phone)}</a></div>`);
+    if(contact.whatsapp&&waHref)rows.push(`<div><small>WhatsApp</small><a href="${esc(waHref)}" target="_blank" rel="noopener noreferrer">${esc(contact.whatsapp)}</a></div>`);
+    if(contact.email&&/^[^\s@]+@[^\s@]+$/.test(contact.email))rows.push(`<div><small>Email</small><a href="mailto:${esc(contact.email)}">${esc(contact.email)}</a></div>`);
+    if(rows.length)contactHtml=`<div class="track-contact"><b>Need help? Contact ${esc(contact.name||'us')}</b><div class="track-contact-rows">${rows.join('')}</div></div>`;
+  }
+
+  /* actions: primary first, then a muted secondary */
+  const another='<button class="%C" type="button" data-track-another>Track another order</button>';
+  const shop=label=>`<button class="%C" type="button" data-track-shop>${label}</button>`;
+  const contactBtn=(waHref||telLink)?`<a class="%C" href="${esc(waHref||telLink)}"${waHref?' target="_blank" rel="noopener noreferrer"':''}>Contact us</a>`:'';
+  const plan={
+    delivered:[shop('Shop again'),another],
+    cancelled:[shop('Browse products'),another],
+    delivery_failed:[contactBtn,another],
+    returned:[another,shop('Browse products')]
+  }[status]||[another];
+  const actions=plan.filter(Boolean).map((h,i)=>h.replace('%C',i===0?'btn-gold':'btn-ghost')).join('');
+
   return `<section class="track-card" aria-live="polite">
-    <div class="track-top"><div><small>Order reference</small><strong>${esc(data.reference)}</strong></div><span class="pill ${terminalBad?'bad':''}">${esc(statusLabel)}</span></div>
+    <div class="track-top"><div><small>Order reference</small><strong>${esc(data.reference)}</strong></div><span class="pill tone-${info.tone}">${esc(info.label)}</span></div>
     <div class="track-meta" style="margin-bottom:0"><div><small>Placed on</small>${esc(fmtDate(data.placed_at)||'—')}</div><div><small>Payment</small>Cash on delivery</div></div>
-    <ol class="track-steps">${steps}</ol>
-    ${courier?`<div class="track-courier"><div class="track-meta" style="margin:0"><div><small>Courier</small><strong>${esc(courier.name)}</strong></div>${courier.tracking_id?`<div><small>Tracking number</small><strong>${esc(courier.tracking_id)}</strong></div>`:''}</div>${courierUrl?`<a class="btn-ghost" href="${esc(courierUrl)}" target="_blank" rel="noopener noreferrer">Open courier tracking ↗</a>`:''}</div>`:''}
+    ${stepsHtml}
+    ${note}
+    ${courierHtml}
+    ${contactHtml}
     ${data.total_paisa!=null?`<div class="summary-row total" style="margin-top:12px"><span>Order total</span><strong>${money(data.total_paisa)}</strong></div>`:''}
+    <div class="track-actions">${actions}</div>
     <button class="btn-ghost" id="refreshTrack" type="button">Refresh status ↻</button>
   </section>`;
 }
@@ -1375,12 +1516,17 @@ function initScrollPolish(){
     spacer.style.height=header.offsetHeight+'px';
     header.style.top=Math.max(0,spacer.getBoundingClientRect().top)+'px';
   };
-  const checkSticky=top=>{
-    if(fixedMode||!header)return;
+  let restTimer=0;
+  const stickyBroken=()=>{
+    if(!header||pageScrollLocked)return false;
     const annH=announce?announce.offsetHeight:0;
-    if(top>annH+8&&Math.abs(header.getBoundingClientRect().top)>6){if(++badFrames>=2)enableFixed()}else badFrames=0;
+    return readPageTop()>annH+8&&Math.abs(header.getBoundingClientRect().top)>3;
   };
-
+  /* Runs only once scrolling has stopped, and must fail twice, so a healthy sticky header is never switched. */
+  const restCheck=()=>{
+    if(fixedMode||!stickyBroken())return;
+    setTimeout(()=>{if(!fixedMode&&stickyBroken())enableFixed()},250);
+  };
   const readPageTop=()=>{
     /* While a sheet is open the body is fixed. Preserve the last real page offset. */
     if(pageScrollLocked)return lastTop;
@@ -1391,7 +1537,7 @@ function initScrollPolish(){
   const update=()=>{
     raf=0;
     const top=readPageTop();
-    if(!pageScrollLocked){lastTop=top;checkSticky(top);syncFixed()}
+    if(!pageScrollLocked){lastTop=top;syncFixed();if(!fixedMode){clearTimeout(restTimer);restTimer=setTimeout(restCheck,220)}}
     const total=Math.max(root.scrollHeight||0,doc.scrollHeight||0,document.body?.scrollHeight||0);
     const viewport=Math.max(1,root.clientHeight||window.innerHeight||doc.clientHeight||1);
     const max=Math.max(0,total-viewport);
