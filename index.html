@@ -635,6 +635,21 @@ html.vv-css .overlay,html.vv-css #loading-screen{top:0;right:0;bottom:0;left:0;w
 }
 /* keep the last form controls clear of the system navigation bar */
 .checkout-modal:after,.track-modal:after{content:"";display:block;height:env(safe-area-inset-bottom,0px)}
+/* ===== mobile Chrome / Android: the open sheet becomes the page ===== */
+@media(max-width:700px){
+  html.vv-css.sheet-open :is(main,.site-header,.footer,.announcement,#headerSpacer,body>.scroll-progress){display:none!important}
+  html.vv-css.sheet-open,html.vv-css.sheet-open body{background:#091b0e}
+  html.vv-css.sheet-open body{padding-top:0;overflow:visible}
+  html.vv-css.sheet-open body:before{display:none}
+  html.vv-css.sheet-open .overlay:not(.repeat-overlay){position:static;display:none;opacity:1;visibility:visible;transition:none;transform:none;height:auto;min-height:0;max-height:none;width:100%;overflow:visible;contain:none;-webkit-backdrop-filter:none;backdrop-filter:none;background:#091b0e;pointer-events:auto}
+  html.vv-css.sheet-open .overlay.show:not(.repeat-overlay){display:block}
+  html.vv-css.sheet-open .drawer{display:flex;flex-direction:column;width:100%;height:auto;min-height:100vh;min-height:100dvh;max-height:none;overflow:visible;transform:none;transition:none;border:0;border-radius:0;box-shadow:none}
+  html.vv-css.sheet-open .drawer-head{position:sticky;top:0;z-index:5;background:#0b1d10}
+  html.vv-css.sheet-open .drawer-body{overflow:visible;flex:1 0 auto;min-height:0}
+  html.vv-css.sheet-open .drawer-foot{position:sticky;bottom:0;z-index:5;background:#0b1d10}
+  html.vv-css.sheet-open .checkout-modal,html.vv-css.sheet-open .track-modal{width:100%;height:auto;min-height:100vh;min-height:100dvh;max-height:none;overflow:visible;transform:none;transition:none;border:0;border-radius:0;box-shadow:none;background:#091b0e}
+  html.vv-css.sheet-open .checkout-head{position:sticky;top:0;z-index:5}
+}
 </style>
 </head>
 <body>
@@ -918,6 +933,31 @@ let pageScrollLocked=false;
 let savedPageScrollY=0;
 let pendingScrollRestore=false;
 let scrollRestoreFrame=0;
+/* Mobile Chrome / Android: while the cart, checkout or tracking sheet is open, the sheet IS the page (the store page is hidden).
+   The browser then manages its own address bar and bottom bar natively and the sheet always fills the real screen,
+   so there is no fixed layer to size and no empty strip can appear. iPhones and desktop keep their existing behaviour. */
+const IS_VV_CSS=document.documentElement.classList.contains('vv-css');
+const mobileMQ=window.matchMedia?window.matchMedia('(max-width:700px)'):{matches:false};
+const FLOW_SHEETS=['cartOverlay','checkoutOverlay','trackOverlay'];
+let flowOn=false,flowY=0,flowExitT=0;
+function canFlow(el){return IS_VV_CSS&&mobileMQ.matches&&FLOW_SHEETS.includes(el.id)&&!document.documentElement.classList.contains('app-scroll-locked')}
+function enterFlow(){
+  if(flowOn)return;
+  if(performance.now()-flowExitT>120)flowY=window.scrollY||window.pageYOffset||0; /* cart -> checkout hand-over keeps the original position */
+  flowOn=true;pageScrollLocked=true;
+  document.documentElement.classList.add('sheet-open');
+  window.scrollTo({top:0,left:0,behavior:'instant'});
+}
+function exitFlow(){
+  if(!flowOn)return;
+  flowOn=false;pageScrollLocked=false;flowExitT=performance.now();
+  document.documentElement.classList.remove('sheet-open');
+  window.scrollTo({top:flowY,left:0,behavior:'instant'});
+}
+if(mobileMQ.addEventListener)mobileMQ.addEventListener('change',()=>{
+  /* rotated to a wide layout while a sheet is open: hand over to the centred-card sheet */
+  if(flowOn&&!mobileMQ.matches){exitFlow();if($$('.overlay.show').length)lock()}
+});
 function lock(){
   if(scrollRestoreFrame){cancelAnimationFrame(scrollRestoreFrame);scrollRestoreFrame=0;}
   if(pageScrollLocked)return;
@@ -930,7 +970,9 @@ function lock(){
   document.body.style.top=`-${savedPageScrollY}px`;
 }
 function unlockIfIdle(){
-  if($$('.overlay.show').length||!pageScrollLocked)return;
+  if($$('.overlay.show').length)return;
+  if(flowOn){exitFlow();return}
+  if(!pageScrollLocked)return;
   pageScrollLocked=false;
   document.removeEventListener('touchmove',containTouch);
   document.documentElement.classList.remove('app-scroll-locked');
@@ -956,7 +998,8 @@ function openOverlay(id){
   if(!histPushed){try{history.pushState({barubtSheet:1},'');histPushed=true}catch{}}
   el.classList.add('show');el.setAttribute('aria-hidden','false');
   syncInert();
-  setBrowserTheme(true);lock();
+  setBrowserTheme(true);
+  if(canFlow(el))enterFlow();else lock();
   setTimeout(()=>{const dlg=$('[role="dialog"]',el)||el;if(!dlg.hasAttribute('tabindex'))dlg.setAttribute('tabindex','-1');dlg.focus({preventScroll:true})},60);
 }
 function closeOverlay(id){
