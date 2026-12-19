@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover, interactive-widget=resizes-content">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <script>(function(){try{if(window.navigator.standalone===true||(window.matchMedia&&window.matchMedia("(display-mode: standalone)").matches))document.documentElement.classList.add("is-standalone");var ua=navigator.userAgent||"";var ios=/iP(hone|ad|od)/.test(ua)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);if(!ios)document.documentElement.classList.add("vv-css")}catch(e){}})();</script>
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -635,21 +635,94 @@ html.vv-css .overlay,html.vv-css #loading-screen{top:0;right:0;bottom:0;left:0;w
 }
 /* keep the last form controls clear of the system navigation bar */
 .checkout-modal:after,.track-modal:after{content:"";display:block;height:env(safe-area-inset-bottom,0px)}
-/* ===== mobile Chrome / Android: the open sheet becomes the page ===== */
-@media(max-width:700px){
-  html.vv-css.sheet-open :is(main,.site-header,.footer,.announcement,#headerSpacer,body>.scroll-progress){display:none!important}
-  html.vv-css.sheet-open,html.vv-css.sheet-open body{background:#091b0e}
-  html.vv-css.sheet-open body{padding-top:0;overflow:visible}
-  html.vv-css.sheet-open body:before{display:none}
-  html.vv-css.sheet-open .overlay:not(.repeat-overlay){position:static;display:none;opacity:1;visibility:visible;transition:none;transform:none;height:auto;min-height:0;max-height:none;width:100%;overflow:visible;contain:none;-webkit-backdrop-filter:none;backdrop-filter:none;background:#091b0e;pointer-events:auto}
-  html.vv-css.sheet-open .overlay.show:not(.repeat-overlay){display:block}
-  html.vv-css.sheet-open .drawer{display:flex;flex-direction:column;width:100%;height:auto;min-height:100vh;min-height:100dvh;max-height:none;overflow:visible;transform:none;transition:none;border:0;border-radius:0;box-shadow:none}
-  html.vv-css.sheet-open .drawer-head{position:sticky;top:0;z-index:5;background:#0b1d10}
-  html.vv-css.sheet-open .drawer-body{overflow:visible;flex:1 0 auto;min-height:0}
-  html.vv-css.sheet-open .drawer-foot{position:sticky;bottom:0;z-index:5;background:#0b1d10}
-  html.vv-css.sheet-open .checkout-modal,html.vv-css.sheet-open .track-modal{width:100%;height:auto;min-height:100vh;min-height:100dvh;max-height:none;overflow:visible;transform:none;transition:none;border:0;border-radius:0;box-shadow:none;background:#091b0e}
-  html.vv-css.sheet-open .checkout-head{position:sticky;top:0;z-index:5}
+/* ===== Cart, checkout and tracking as full pages =====
+   These are ordinary parts of the document (no fixed layers, no scroll locking, no viewport maths),
+   so they always take the real width and height of whatever device is showing them. */
+.page-view{display:none;min-height:100vh;min-height:100dvh}
+html[data-view="cart"] #viewCart,html[data-view="checkout"] #viewCheckout,html[data-view="track"] #viewTrack{display:block}
+html.in-page :is(.announcement,.site-header,main,.footer,#headerSpacer,.scroll-progress){display:none!important}
+html.in-page{scroll-behavior:auto}
+html.in-page.is-standalone body{padding-top:0}
+.pv-head{position:sticky;top:0;z-index:30;padding-top:var(--safe-top,0px);background:rgba(5,19,10,.94);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);border-bottom:1px solid rgba(231,192,85,.17)}
+.pv-head-inner{width:min(1040px,calc(100% - 32px));margin-inline:auto;min-height:64px;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:10px}
+.pv-back{justify-self:start;display:inline-flex;align-items:center;gap:4px;min-height:44px;padding:0 15px 0 9px;border:1px solid var(--line);border-radius:99px;background:rgba(255,255,255,.04);color:#f6e7b8;font-weight:800;font-size:12px;letter-spacing:.04em;transition:.2s}
+.pv-back:hover{border-color:var(--gold);background:rgba(232,192,91,.1)}
+.pv-back svg{width:18px;height:18px}
+.pv-title{font-family:var(--display);font-weight:500;font-size:27px;line-height:1.1;text-align:center;color:#fff3cf}
+.pv-title:focus{outline:none}
+.pv-title span{color:#e8c35c;font-size:15px;font-family:var(--body)}
+.pv-brand{justify-self:end;width:44px;height:44px;display:grid;place-items:center;background:none;border:0;border-radius:50%}
+.pv-brand svg{width:25px;height:28px;filter:drop-shadow(0 0 10px rgba(237,193,78,.25))}
+.flow-steps{list-style:none;display:flex;width:min(380px,calc(100% - 40px));margin:20px auto 0}
+.flow-steps li{flex:1;display:flex;flex-direction:column;align-items:center;gap:6px;position:relative;font-size:10px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:#7f8d77}
+.flow-steps li i{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-size:11px;border:1.5px solid #3b5a3d;background:#08190d;position:relative;z-index:1}
+.flow-steps li:not(:last-child):after{content:"";position:absolute;top:12px;left:calc(50% + 17px);width:calc(100% - 34px);height:2px;background:#2b4a2e}
+.flow-steps li.done{color:#d9cfa0}.flow-steps li.done i{background:var(--gold);border-color:var(--gold);color:#15200d;font-size:0}.flow-steps li.done i:before{content:"✓";font-size:12px;font-weight:900}
+.flow-steps li.done:not(:last-child):after{background:var(--gold)}
+.flow-steps li.now{color:#fff0c3}.flow-steps li.now i{border-color:var(--gold2);color:var(--gold2);box-shadow:0 0 0 5px rgba(232,192,91,.16)}
+.pv-body{width:min(1040px,calc(100% - 32px));margin:22px auto 0;padding-bottom:calc(52px + env(safe-area-inset-bottom,0px))}
+#viewTrack .pv-body{margin-top:16px}
+.pv-body.narrow{width:min(600px,calc(100% - 32px))}
+#viewCheckout .pv-body{width:min(960px,calc(100% - 32px))}
+.page-view .checkout-layout{padding:0;gap:22px;align-items:start}
+.page-view .summary-panel{position:sticky;top:86px}
+.page-view .track-wrap{padding:0;padding-bottom:8px}
+.page-view .success-panel{padding:36px 8px 24px}
+
+/* cart */
+.cart-grid{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,.8fr);grid-template-areas:"items summary" "perks summary";grid-template-rows:auto 1fr;gap:22px;align-items:start}
+#cartBody{grid-area:items;min-width:0}#cartFoot{grid-area:summary;align-self:stretch;min-width:0}#cartPerks{grid-area:perks;min-width:0}
+.cart-grid.is-empty{grid-template-columns:1fr;grid-template-areas:"items";grid-template-rows:auto}
+.cart-grid.is-empty #cartFoot,.cart-grid.is-empty #cartPerks{display:none}
+.cart-card{border:1px solid rgba(229,192,87,.2);border-radius:17px;padding:4px 18px;background:rgba(255,255,255,.025)}
+.cart-card .cart-line:last-child{border-bottom:0}
+.cart-line-main{min-width:0}
+.cart-line-row{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:10px;flex-wrap:wrap}
+.cart-line-row .qty-control{margin-top:0}
+.qty-control button{width:38px;height:36px;font-size:16px}
+.cart-line .remove-line{margin:8px 0 0;padding:0}
+.cart-low{margin-top:8px;color:#ffd98a;font-size:11px;font-weight:800;letter-spacing:.04em}
+.cart-perks{margin-top:0;border:1px solid rgba(229,192,87,.2);border-radius:17px;padding:18px;background:linear-gradient(120deg,rgba(12,41,20,.7),rgba(7,25,13,.6))}
+.cart-perks h4{font-family:var(--display);font-weight:500;font-size:21px;color:#f4db91;margin-bottom:10px}
+.cart-perks ul{list-style:none;display:grid;gap:8px}
+.cart-perks li{display:flex;gap:10px;font-size:13px;color:#dfe5d2;line-height:1.45}
+.cart-perks li:before{content:"✓";color:var(--gold);font-weight:900;flex:none}
+.cart-perks p{margin-top:12px;padding-top:12px;border-top:1px solid rgba(229,192,87,.15);font-size:12.5px;color:#f6e2a0;font-weight:700}
+.cart-summary{border:1px solid rgba(229,192,87,.2);border-radius:17px;padding:20px;background:rgba(255,255,255,.025);position:sticky;top:86px}
+.cart-summary h3{font-family:var(--display);font-size:22px;font-weight:500;color:#f4db91;margin-bottom:10px}
+.cart-summary .btn-gold,.cart-summary .btn-ghost{width:100%;margin-top:14px}
+.cart-summary .btn-ghost{margin-top:10px;min-height:46px}
+.assure{list-style:none;display:grid;gap:7px;margin-top:16px;padding-top:14px;border-top:1px solid rgba(229,192,87,.15)}
+.assure li{display:flex;gap:9px;font-size:11.5px;color:#cfd8c3;line-height:1.4}
+.assure li:before{content:"✓";color:var(--gold);font-weight:900;flex:none}
+.cart-empty .btn-gold{margin-top:20px}
+
+/* reassurance on checkout and on the buy card */
+.assure-chips{display:flex;flex-wrap:wrap;gap:8px;margin:-4px 0 16px}
+.assure-chips span{font-size:10.5px;font-weight:800;letter-spacing:.03em;color:#f3e1a2;border:1px solid rgba(229,192,87,.28);background:rgba(232,192,91,.08);border-radius:99px;padding:6px 11px}
+.urge-line{margin:2px 0 12px;font-size:12.5px;color:#f6e2a0;font-weight:700;text-align:center}
+.buy-assure{list-style:none;display:flex;flex-wrap:wrap;justify-content:center;gap:8px 22px;margin:16px auto 0;padding:0 8px;font-size:12px;color:#cfd8c3}
+.buy-assure li{display:flex;gap:7px;align-items:center}
+.buy-assure li:before{content:"✓";color:var(--gold);font-weight:900}
+.next-steps{list-style:none;display:grid;gap:10px;max-width:420px;margin:6px auto 22px;text-align:left}
+.next-steps li{display:grid;grid-template-columns:26px 1fr;gap:12px;align-items:start;font-size:13px;color:#d9ddc8;line-height:1.45}
+.next-steps li i{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-size:12px;font-weight:900;color:#15200d;background:var(--gold)}
+
+@media(max-width:860px){
+  .cart-grid{grid-template-columns:1fr;grid-template-areas:"items" "summary" "perks";grid-template-rows:auto}
+  .cart-summary,.page-view .summary-panel{position:static}
 }
+@media(max-width:700px){
+  .pv-head-inner{width:calc(100% - 24px);min-height:58px}
+  .pv-title{font-size:22px}
+  .pv-back{padding:0 13px 0 7px}
+  .pv-body,.pv-body.narrow,#viewCheckout .pv-body{width:calc(100% - 24px);margin-top:16px}
+  .flow-steps{margin-top:14px}
+  .cart-card{padding:2px 14px}
+  .page-view .form-panel,.page-view .summary-panel{padding:16px}
+  .page-view .success-panel h2{font-size:31px}
+}
+@media(max-width:360px){.pv-title{font-size:19px}.pv-back span{display:none}.pv-back{padding:0 10px 0 7px}}
 </style>
 </head>
 <body>
@@ -771,6 +844,7 @@ html.vv-css .overlay,html.vv-css #loading-screen{top:0;right:0;bottom:0;left:0;w
       <div class="purchase-info"><small>Meet your new hair-care essential</small><h2>BARUBT Hair Care Essential Oil</h2><p>Rosemary &amp; Batana Oil Extract · 30ml · Locally made</p></div>
       <div class="purchase-actions"><div class="purchase-price"><span>YOUR PRICE</span><strong id="purchasePrice" class="price-loading">Loading…</strong><div class="stock-note hidden" id="stockNote"></div><div class="qty-row"><div class="qty-big" role="group" aria-label="Quantity"><button type="button" data-qstep="-1" aria-label="Decrease quantity">−</button><b id="qtyVal" aria-live="polite">1</b><button type="button" data-qstep="1" aria-label="Increase quantity">+</button></div></div></div><div class="purchase-btns"><button type="button" class="btn-gold buy-action" id="purchaseBuy" disabled>Add to Cart</button><button class="btn-ghost" id="buyNow" type="button">Buy Now</button></div></div>
     </div>
+    <ul class="buy-assure"><li>Cash on delivery</li><li>No advance payment</li><li>Track your parcel</li><li>Locally made</li></ul>
   </section>
 
   <section class="section" id="faq" style="padding-top:15px;padding-bottom:85px">
@@ -778,9 +852,10 @@ html.vv-css .overlay,html.vv-css #loading-screen{top:0;right:0;bottom:0;left:0;w
       <div class="section-kicker">Good to know</div><h2 class="section-title">Frequently asked <span>questions</span></h2>
       <div class="faq-grid">
         <div class="faq"><button type="button">What size is the BARUBT bottle?<span>+</span></button><p>The product shown is the 30ml BARUBT Hair Care Essential Oil dropper bottle.</p></div>
-        <div class="faq"><button type="button">Which ingredients are featured?<span>+</span></button><p>The product description identifies Rosemary and Batana Oil Extract as the featured ingredients.</p></div>
-        <div class="faq"><button type="button">How do I place an order?<span>+</span></button><p>Add the product to your cart, enter your delivery details and submit your order. The store sends the order to the BARUBT store backend.</p></div>
-        <div class="faq"><button type="button">How is delivery calculated?<span>+</span></button><p>Enter your city during checkout. The store requests the delivery quote from the existing checkout service.</p></div>
+        <div class="faq"><button type="button">Which ingredients are featured?<span>+</span></button><p>BARUBT is made with Rosemary and Batana Oil Extract.</p></div>
+        <div class="faq"><button type="button">When will I see results?<span>+</span></button><p>BARUBT is built around a simple daily ritual, with prominent results in about 15 days. Results vary with hair type and how consistently you use it.</p></div>
+        <div class="faq"><button type="button">How do I place an order?<span>+</span></button><p>Add BARUBT to your cart, enter your delivery details and place your order. You pay in cash when it arrives, and you get an order reference straight away.</p></div>
+        <div class="faq"><button type="button">How is delivery calculated?<span>+</span></button><p>Enter your city at checkout and the delivery charge is shown before you place your order.</p></div>
       <div class="faq"><button type="button">How do I track my order?<span>+</span></button><p>After you order you’ll get an order reference. Tap “Track Order” at the top of the page, enter the reference and the mobile number you ordered with, and you’ll see where your parcel is.</p></div>
         <div class="faq"><button type="button">How do I pay?<span>+</span></button><p>Orders are cash on delivery — you pay when the parcel arrives.</p></div>
       </div>
@@ -791,10 +866,37 @@ html.vv-css .overlay,html.vv-css #loading-screen{top:0;right:0;bottom:0;left:0;w
 
 
 <div class="overlay repeat-overlay" id="repeatOrderOverlay" aria-hidden="true"><section class="repeat-modal" role="dialog" aria-modal="true" aria-labelledby="repeatOrderTitle"><div class="checkout-head"><h2 id="repeatOrderTitle">You already have an order</h2><button type="button" class="close-btn" data-close-repeat aria-label="Close">×</button></div><div id="repeatOrderContent" class="repeat-content"></div></section></div>
-<div class="overlay" id="cartOverlay" aria-hidden="true"><aside class="drawer" role="dialog" aria-modal="true" aria-label="Shopping cart"><div class="drawer-head"><h2>Your Cart <span id="drawerCount" style="color:#e8c35c;font-size:15px"></span></h2><button type="button" class="close-btn" data-close-cart aria-label="Close cart">×</button></div><div class="drawer-body" id="cartBody"></div><div class="drawer-foot" id="cartFoot"></div></aside></div>
+<!-- ===== Cart, checkout and order tracking are full pages (#cart, #checkout, #track) ===== -->
+<div class="page-view" id="viewCart">
+  <header class="pv-head"><div class="pv-head-inner">
+    <button type="button" class="pv-back" data-nav-back="home" aria-label="Back to the store"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg><span>Store</span></button>
+    <h1 class="pv-title" id="cartTitle" tabindex="-1">Your Cart <span id="drawerCount"></span></h1>
+    <button type="button" class="pv-brand" data-nav-back="home" aria-label="BARUBT store"><svg viewBox="0 0 48 54" fill="none" aria-hidden="true"><path d="M6 45C7 27 19 8 40 4C39 23 27 40 6 45Z" fill="#eac45f"/><path d="M8 48C16 34 25 23 38 8" stroke="#fff0b3" stroke-width="1.8" stroke-linecap="round"/></svg></button>
+  </div></header>
+  <ol class="flow-steps" aria-label="Order progress"><li data-step="1"><i>1</i><span>Cart</span></li><li data-step="2"><i>2</i><span>Details</span></li><li data-step="3"><i>3</i><span>Done</span></li></ol>
+  <div class="pv-body cart-grid"><div id="cartBody"></div><aside id="cartFoot" aria-label="Order summary"></aside><div id="cartPerks"></div></div>
+</div>
 
-<div class="overlay checkout-overlay" id="checkoutOverlay" aria-hidden="true"><section class="checkout-modal" role="dialog" aria-modal="true" aria-label="Checkout"><div class="checkout-head"><h2 id="checkoutTitle">Complete your order</h2><button type="button" class="close-btn" data-close-checkout aria-label="Close checkout">×</button></div><div id="checkoutContent"></div></section></div>
-<div class="overlay track-overlay" id="trackOverlay" aria-hidden="true"><section class="track-modal" role="dialog" aria-modal="true" aria-label="Track your order"><div class="checkout-head"><h2>Track your order</h2><button type="button" class="close-btn" data-close-track aria-label="Close tracking">×</button></div><div id="trackContent"></div></section></div>
+<div class="page-view" id="viewCheckout">
+  <header class="pv-head"><div class="pv-head-inner">
+    <button type="button" class="pv-back" data-nav-back="cart" aria-label="Back to your cart"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg><span>Cart</span></button>
+    <h1 class="pv-title" id="checkoutTitle" tabindex="-1">Complete your order</h1>
+    <button type="button" class="pv-brand" data-nav-back="home" aria-label="BARUBT store"><svg viewBox="0 0 48 54" fill="none" aria-hidden="true"><path d="M6 45C7 27 19 8 40 4C39 23 27 40 6 45Z" fill="#eac45f"/><path d="M8 48C16 34 25 23 38 8" stroke="#fff0b3" stroke-width="1.8" stroke-linecap="round"/></svg></button>
+  </div></header>
+  <ol class="flow-steps" aria-label="Order progress"><li data-step="1"><i>1</i><span>Cart</span></li><li data-step="2"><i>2</i><span>Details</span></li><li data-step="3"><i>3</i><span>Done</span></li></ol>
+  <div class="pv-body"><div id="checkoutContent"></div></div>
+</div>
+
+<div class="page-view" id="viewTrack">
+  <header class="pv-head"><div class="pv-head-inner">
+    <button type="button" class="pv-back" data-nav-back="home" aria-label="Back to the store"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg><span>Store</span></button>
+    <h1 class="pv-title" id="trackTitle" tabindex="-1">Track your order</h1>
+    <button type="button" class="pv-brand" data-nav-back="home" aria-label="BARUBT store"><svg viewBox="0 0 48 54" fill="none" aria-hidden="true"><path d="M6 45C7 27 19 8 40 4C39 23 27 40 6 45Z" fill="#eac45f"/><path d="M8 48C16 34 25 23 38 8" stroke="#fff0b3" stroke-width="1.8" stroke-linecap="round"/></svg></button>
+  </div></header>
+  <div class="pv-body narrow"><div id="trackContent"></div></div>
+</div>
+
+
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <script>
 (()=>{
@@ -917,7 +1019,7 @@ function showRepeatOrderPrompt(order){
   const placed=order.placedAt?new Date(order.placedAt).toLocaleDateString('en-PK',{day:'numeric',month:'short',year:'numeric'}):'Recently';
   $('#repeatOrderContent').innerHTML=`<p>You’ve already placed an order with this browser. It may still be on its way. Check its progress before placing another order.</p><span class="repeat-order-reference">${esc(order.reference)} · ${esc(placed)}</span><div class="repeat-actions"><button type="button" class="btn-gold" id="repeatTrack">Track existing order</button><button type="button" class="btn-ghost" id="repeatAnother">Place another order</button></div>`;
   $('#repeatTrack').addEventListener('click',()=>{closeOverlay('#repeatOrderOverlay');state.pendingPurchase=null;openTrack(order.reference,order.phone,true)});
-  $('#repeatAnother').addEventListener('click',()=>{const pending=state.pendingPurchase;state.pendingPurchase=null;state.repeatOrderConfirmed=true;closeOverlay('#repeatOrderOverlay');if(pending){if(pending.alreadyInCart)openCheckout();else handlePurchase(pending.quantity,pending.destination,pending.mode)}});
+  $('#repeatAnother').addEventListener('click',()=>{const pending=state.pendingPurchase;state.pendingPurchase=null;state.repeatOrderConfirmed=true;closeOverlay('#repeatOrderOverlay');if(pending){if(pending.alreadyInCart){if(currentView==='checkout'){const f=$('#orderForm');if(f&&f.requestSubmit)setTimeout(()=>f.requestSubmit(),0)}else openCheckout()}else handlePurchase(pending.quantity,pending.destination,pending.mode)}});
   openOverlay('#repeatOrderOverlay');
 }
 function handlePurchase(quantity=1,destination='cart',mode='ensure'){
@@ -927,79 +1029,32 @@ function handlePurchase(quantity=1,destination='cart',mode='ensure'){
   if(destination==='checkout')openCheckout();else openCart();
   return true;
 }
-const TOUCH_ALLOWED='.drawer-body,.checkout-modal,#trackContent,.repeat-modal';
-const containTouch=e=>{if(e.target&&e.target.closest&&e.target.closest(TOUCH_ALLOWED))return;e.preventDefault()};
-let pageScrollLocked=false;
-let savedPageScrollY=0;
-let pendingScrollRestore=false;
-let scrollRestoreFrame=0;
-/* Mobile Chrome / Android: while the cart, checkout or tracking sheet is open, the sheet IS the page (the store page is hidden).
-   The browser then manages its own address bar and bottom bar natively and the sheet always fills the real screen,
-   so there is no fixed layer to size and no empty strip can appear. iPhones and desktop keep their existing behaviour. */
-const IS_VV_CSS=document.documentElement.classList.contains('vv-css');
-const mobileMQ=window.matchMedia?window.matchMedia('(max-width:700px)'):{matches:false};
-const FLOW_SHEETS=['cartOverlay','checkoutOverlay','trackOverlay'];
-let flowOn=false,flowY=0,flowExitT=0;
-function canFlow(el){return IS_VV_CSS&&mobileMQ.matches&&FLOW_SHEETS.includes(el.id)&&!document.documentElement.classList.contains('app-scroll-locked')}
-function enterFlow(){
-  if(flowOn)return;
-  if(performance.now()-flowExitT>120)flowY=window.scrollY||window.pageYOffset||0; /* cart -> checkout hand-over keeps the original position */
-  flowOn=true;pageScrollLocked=true;
-  document.documentElement.classList.add('sheet-open');
-  window.scrollTo({top:0,left:0,behavior:'instant'});
-}
-function exitFlow(){
-  if(!flowOn)return;
-  flowOn=false;pageScrollLocked=false;flowExitT=performance.now();
-  document.documentElement.classList.remove('sheet-open');
-  window.scrollTo({top:flowY,left:0,behavior:'instant'});
-}
-if(mobileMQ.addEventListener)mobileMQ.addEventListener('change',()=>{
-  /* rotated to a wide layout while a sheet is open: hand over to the centred-card sheet */
-  if(flowOn&&!mobileMQ.matches){exitFlow();if($$('.overlay.show').length)lock()}
-});
+/* ===== Cart, checkout and order tracking are full pages (#cart, #checkout, #track) =====
+   They are ordinary parts of the document, not fixed overlays, so they always fit the device and the
+   browser Back button simply works. Only the small "you already have an order" prompt is still a dialog. */
+let modalLocked=false,polishFrozen=false,ovOpener=null;
+let currentView='home',homeY=0,pendingTrack=null,checkoutDone=false;
+const BASE_TITLE=document.title;
+const VIEW_TITLES={cart:'Your cart',checkout:'Checkout',track:'Track your order'};
+const containTouch=e=>{if(e.target&&e.target.closest&&e.target.closest('.repeat-modal'))return;e.preventDefault()};
 function lock(){
-  if(scrollRestoreFrame){cancelAnimationFrame(scrollRestoreFrame);scrollRestoreFrame=0;}
-  if(pageScrollLocked)return;
-  if(!pendingScrollRestore)savedPageScrollY=window.scrollY||window.pageYOffset||0;
-  pendingScrollRestore=false;
-  pageScrollLocked=true;
+  if(modalLocked)return;modalLocked=true;
   document.addEventListener('touchmove',containTouch,{passive:false});
   document.documentElement.classList.add('app-scroll-locked');
-  document.body.classList.add('app-scroll-locked');
-  document.body.style.top=`-${savedPageScrollY}px`;
 }
 function unlockIfIdle(){
-  if($$('.overlay.show').length)return;
-  if(flowOn){exitFlow();return}
-  if(!pageScrollLocked)return;
-  pageScrollLocked=false;
+  if($$('.overlay.show').length||!modalLocked)return;
+  modalLocked=false;
   document.removeEventListener('touchmove',containTouch);
   document.documentElement.classList.remove('app-scroll-locked');
-  document.body.classList.remove('app-scroll-locked');
-  document.body.style.top='';
-  pendingScrollRestore=true;
-  if(scrollRestoreFrame)cancelAnimationFrame(scrollRestoreFrame);
-  scrollRestoreFrame=requestAnimationFrame(()=>{
-    scrollRestoreFrame=0;
-    if(pageScrollLocked)return;
-    window.scrollTo(0,savedPageScrollY);
-    pendingScrollRestore=false;
-  });
 }
-let ovOpener=null,histPushed=false,ignorePop=false,backTimer=0;
-function syncInert(){const open=$$('.overlay.show').length>0;['main','.site-header','.footer'].forEach(sel=>{const e=$(sel);if(!e)return;if(open)e.setAttribute('inert','');else e.removeAttribute('inert')})}
+function syncInert(){const open=$$('.overlay.show').length>0;['main','.site-header','.footer','.page-view'].forEach(sel=>$$(sel).forEach(e=>{if(open)e.setAttribute('inert','');else e.removeAttribute('inert')}))}
 function openOverlay(id){
   const el=$(id);if(!el)return;
   syncViewportMetrics();
   if(!$$('.overlay.show').length)ovOpener=document.activeElement;
-  if(backTimer){clearTimeout(backTimer);backTimer=0}
-  /* one history entry for "a sheet is open", so Android Back / iOS edge-swipe closes the sheet instead of leaving the store */
-  if(!histPushed){try{history.pushState({barubtSheet:1},'');histPushed=true}catch{}}
   el.classList.add('show');el.setAttribute('aria-hidden','false');
-  syncInert();
-  setBrowserTheme(true);
-  if(canFlow(el))enterFlow();else lock();
+  syncInert();setBrowserTheme(true);lock();
   setTimeout(()=>{const dlg=$('[role="dialog"]',el)||el;if(!dlg.hasAttribute('tabindex'))dlg.setAttribute('tabindex','-1');dlg.focus({preventScroll:true})},60);
 }
 function closeOverlay(id){
@@ -1009,33 +1064,75 @@ function closeOverlay(id){
     setBrowserTheme(false);syncInert();
     if(ovOpener&&document.contains(ovOpener)){try{ovOpener.focus({preventScroll:true})}catch{}}
     ovOpener=null;
-    if(histPushed&&!backTimer)backTimer=setTimeout(()=>{backTimer=0;if(histPushed&&!$$('.overlay.show').length){histPushed=false;ignorePop=true;history.back()}},80);
   }
 }
-window.addEventListener('popstate',()=>{
-  if(ignorePop){ignorePop=false;return}
-  if(!histPushed)return;
-  histPushed=false;
-  ['#repeatOrderOverlay','#trackOverlay','#checkoutOverlay','#cartOverlay'].forEach(closeOverlay);
+
+/* ---- routing ---- */
+const viewFromHash=()=>{const h=(location.hash||'').replace(/^#/,'');return h==='cart'?'cart':h==='checkout'?'checkout':/^track(=|$)/.test(h)?'track':'home'};
+function setFlowSteps(n){$$('.flow-steps li').forEach(li=>{const i=Number(li.dataset.step);li.classList.toggle('done',i<n);li.classList.toggle('now',i===n);if(i===n)li.setAttribute('aria-current','step');else li.removeAttribute('aria-current')})}
+function showView(v){
+  const root=document.documentElement;
   closeMenu();
-});
-function openCart(){renderCart();openOverlay('#cartOverlay')}
-const closeCart=()=>closeOverlay('#cartOverlay');
+  if($$('.overlay.show').length)closeOverlay('#repeatOrderOverlay');
+  if(currentView==='home'&&v!=='home')homeY=window.scrollY||window.pageYOffset||0;
+  const was=currentView;currentView=v;
+  if(v==='home'){
+    root.classList.remove('in-page');root.removeAttribute('data-view');polishFrozen=false;document.title=BASE_TITLE;
+    if(was!=='home')window.scrollTo({top:homeY,left:0,behavior:'instant'});
+  }else{
+    root.classList.add('in-page');root.setAttribute('data-view',v);polishFrozen=true;
+    if(v==='cart'){renderCart();setFlowSteps(1)}
+    else if(v==='checkout'){
+      if(!checkoutDone&&!state.cart.length){go('cart',{replace:true});return}
+      if(!checkoutDone){renderCheckout();setFlowSteps(2)}else setFlowSteps(3);
+    }else{const p=pendingTrack||{};pendingTrack=null;renderTrackView(p);setFlowSteps(0)}
+    document.title=VIEW_TITLES[v]+' · BARUBT';
+    window.scrollTo({top:0,left:0,behavior:'instant'});
+    const h=$(v==='cart'?'#cartTitle':v==='checkout'?'#checkoutTitle':'#trackTitle');
+    if(h){try{h.focus({preventScroll:true})}catch{}}
+  }
+  updateBadges();
+}
+function route(force){const v=viewFromHash();if(v===currentView&&!force)return;showView(v)}
+function go(v,{replace=false}={}){
+  const url=location.pathname+location.search+(v==='home'?'':'#'+v);
+  const prev=history.state&&history.state.barubt?history.state.from:undefined;
+  try{history[replace?'replaceState':'pushState']({barubt:1,from:replace?prev:currentView},'',url)}
+  catch{try{location.hash=v==='home'?'':v}catch{}}
+  route(true);
+}
+/* "Back" buttons: step back in history when the previous page really was the target, otherwise go there directly */
+function goBackTo(target){const st=history.state;if(st&&st.barubt&&st.from===target)history.back();else go(target,{replace:true})}
+window.addEventListener('popstate',()=>route());
+window.addEventListener('hashchange',()=>route());
+
+const openCart=()=>go('cart');
+const closeCart=()=>{if(currentView==='cart')goBackTo('home')};
 function renderCart(){
   updateBadges();
+  const body=$('#cartBody'),foot=$('#cartFoot');
+  if(!body||!foot)return;
+  const grid=$('#viewCart .cart-grid');
   if(!state.cart.length){
-    $('#cartBody').innerHTML='<div class="cart-empty"><div class="cart-empty-mark">✦</div><h3>Your cart is empty</h3><p>Add BARUBT Hair Care Essential Oil to get started.</p></div>';
-    $('#cartFoot').innerHTML=`<button type="button" class="btn-gold" id="cartContinue" style="width:100%">Continue shopping</button>`;
-    $('#cartContinue').addEventListener('click',closeCart);return;
+    if(grid)grid.classList.add('is-empty');
+    body.innerHTML='<div class="cart-empty"><div class="cart-empty-mark">✦</div><h3>Your cart is empty</h3><p>Add BARUBT Hair Care Essential Oil to start your hair-care ritual.</p><button type="button" class="btn-gold" id="cartContinue">Shop BARUBT</button></div>';
+    foot.innerHTML='';const pk0=$('#cartPerks');if(pk0)pk0.innerHTML='';
+    $('#cartContinue').addEventListener('click',()=>goBackTo('home'));
+    return;
   }
-  $('#cartBody').innerHTML=state.cart.map((item,i)=>`<div class="cart-line"><img class="cart-product-image" src="${PRODUCT_CART_IMAGE}" alt="BARUBT Hair Care Essential Oil 30ml"><div><h3>${esc(productName)}</h3><p>Rosemary &amp; Batana Oil Extract · 30ml</p><div class="line-price">${money(item.unit_price_paisa*item.quantity)}</div><div><span class="qty-control"><button type="button" data-qty="-1" data-index="${i}" aria-label="Decrease quantity">−</button><b>${item.quantity}</b><button type="button" data-qty="1" data-index="${i}" aria-label="Increase quantity">+</button></span><button class="remove-line" data-remove="${i}">Remove</button></div></div></div>`).join('');
-  $('#cartFoot').innerHTML=`<div class="subtotal"><span>Subtotal</span><span>${money(cartSubtotal())}</span></div><div class="drawer-note">Delivery is calculated at checkout using your city. Pay cash on delivery.</div><button type="button" class="btn-gold" id="cartCheckout" style="width:100%">Continue to Checkout →</button>`;
-  $$('[data-qty]',$('#cartBody')).forEach(b=>b.addEventListener('click',()=>{
-    const it=state.cart[+b.dataset.index];if(!it)return;const n=it.quantity+Number(b.dataset.qty);
-    if(n<1)state.cart.splice(+b.dataset.index,1);else it.quantity=Math.min(n,maxQty());
+  if(grid)grid.classList.remove('is-empty');
+  const lowStock=state.available>0&&state.available<=10?`<div class="cart-low">Only ${state.available} left in stock</div>`:'';
+  body.innerHTML=`<div class="cart-card">${state.cart.map((item,i)=>`<article class="cart-line"><img class="cart-product-image" src="${PRODUCT_CART_IMAGE}" alt="BARUBT Hair Care Essential Oil 30ml"><div class="cart-line-main"><h3>${esc(productName)}</h3><p>Rosemary &amp; Batana Oil Extract · 30ml</p><div class="cart-line-row"><span class="qty-control"><button type="button" data-qty="-1" data-index="${i}" aria-label="Decrease quantity">−</button><b>${item.quantity}</b><button type="button" data-qty="1" data-index="${i}" aria-label="Increase quantity">+</button></span><div class="line-price">${money(item.unit_price_paisa*item.quantity)}</div></div><button type="button" class="remove-line" data-remove="${i}">Remove</button>${lowStock}</div></article>`).join('')}</div>`;
+  const pk=$('#cartPerks');if(pk)pk.innerHTML=`<div class="cart-perks"><h4>Why you’ll love it</h4><ul><li>Helps smooth the look of frizz and flyaways</li><li>Conditions dry-feeling strands for a softer finish</li><li>Adds natural-looking shine, with a lightweight feel</li></ul><p>Your 15-day hair ritual starts the day it arrives.</p></div>`;
+  const n=cartCount();
+  foot.innerHTML=`<div class="cart-summary"><h3>Order summary</h3><div class="summary-row"><span>Subtotal · ${n} item${n>1?'s':''}</span><strong>${money(cartSubtotal())}</strong></div><div class="summary-row"><span>Delivery</span><strong>Calculated at checkout</strong></div><button type="button" class="btn-gold" id="cartCheckout">Continue to Checkout →</button><button type="button" class="btn-ghost" id="cartContinue">Continue shopping</button><ul class="assure"><li>Cash on delivery — nothing to pay now</li><li>Track your parcel with your order reference</li><li>Locally made Rosemary &amp; Batana blend</li></ul></div>`;
+  $$('[data-qty]',body).forEach(b=>b.addEventListener('click',()=>{
+    const it=state.cart[+b.dataset.index];if(!it)return;const q=it.quantity+Number(b.dataset.qty);
+    if(q<1)state.cart.splice(+b.dataset.index,1);else it.quantity=Math.min(q,maxQty());
     saveCart();renderCart()}));
-  $$('[data-remove]',$('#cartBody')).forEach(b=>b.addEventListener('click',()=>{state.cart.splice(+b.dataset.remove,1);saveCart();renderCart()}));
-  $('#cartCheckout').addEventListener('click',()=>{closeCart();openCheckout()});
+  $$('[data-remove]',body).forEach(b=>b.addEventListener('click',()=>{state.cart.splice(+b.dataset.remove,1);saveCart();renderCart()}));
+  $('#cartCheckout').addEventListener('click',openCheckout);
+  $('#cartContinue').addEventListener('click',()=>goBackTo('home'));
 }
 
 /* ---------- product ---------- */
@@ -1073,6 +1170,7 @@ function renderPrice(){
   const stock=$('#stockNote');
   if(stock){if(ok&&state.available>0&&state.available<=10){stock.textContent=`Only ${state.available} left in stock`;stock.classList.remove('hidden')}else stock.classList.add('hidden')}
   updateBadges();
+  if(currentView==='cart')renderCart();
 }
 function applyCachedProduct(){
   const c=store.get(PRODUCT_CACHE_KEY,null);
@@ -1098,14 +1196,17 @@ const cityProvince={Lahore:'Punjab',Karachi:'Sindh',Islamabad:'Islamabad Capital
    so +92 and 03 formats are never silently converted into one another. */
 function normPhone(raw){return String(raw||'').replace(/\D/g,'')}
 const validPhone=p=>/^\d{10,15}$/.test(p);
+const PLACE_LABEL='Place Order · Pay on Delivery';
 function openCheckout(){
   if(!state.cart.length&&!addToCart(1))return;
-  state.quote=null;renderCheckout();openOverlay('#checkoutOverlay');
+  state.quote=null;checkoutDone=false;go('checkout');
 }
-const closeCheckout=()=>closeOverlay('#checkoutOverlay');
+function setCheckoutBack(target,label){const b=$('#viewCheckout .pv-back');if(!b)return;b.dataset.navBack=target;const sp=$('span',b);if(sp)sp.textContent=label;b.setAttribute('aria-label',target==='home'?'Back to the store':'Back to your cart')}
+const closeCheckout=()=>{if(currentView==='checkout')goBackTo('cart')};
 function renderCheckout(){
+  setCheckoutBack('cart','Cart');
   const saved={...store.get(CUSTOMER_KEY,{}),...(state.draft||{})};$('#checkoutTitle').textContent='Complete your order';
-  $('#checkoutContent').innerHTML=`<div class="checkout-layout"><div class="form-panel"><h3>Delivery details</h3><form id="orderForm" novalidate>
+  $('#checkoutContent').innerHTML=`<div class="checkout-layout"><div class="form-panel"><h3>Delivery details</h3><div class="assure-chips"><span>✓ Pay on delivery</span><span>✓ No advance payment</span><span>✓ Track your parcel</span></div><form id="orderForm" novalidate>
   <div class="form-grid">
    <div class="field"><label for="custName">Full name *</label><input id="custName" name="name" autocomplete="shipping name" autocapitalize="words" enterkeyhint="next" placeholder="Your full name" value="${esc(saved.name||'')}" required></div>
    <div class="field"><label for="custPhone">WhatsApp number *</label><input id="custPhone" name="phone" type="tel" inputmode="tel" autocomplete="tel" enterkeyhint="next" autocorrect="off" spellcheck="false" maxlength="20" placeholder="03XXXXXXXXX or +92…" value="${esc(saved.phone||'')}" required><small class="field-help">Use the WhatsApp number where we can reach you about delivery.</small></div>
@@ -1117,8 +1218,8 @@ function renderCheckout(){
   </div>
   <div id="formError" class="form-error" role="alert" aria-live="polite"></div>
   <div class="mini-total" aria-live="polite"><div><b>Total</b><small id="miniShip">Delivery: Enter your city</small></div><strong id="miniTotal"></strong></div>
-  <button class="btn-gold" id="placeOrder" type="submit" style="width:100%">Place Order · Cash on Delivery</button>
-  <div class="cod-note">Pay in cash when your order arrives. You’ll get an order reference to track your parcel.</div></form></div>
+  <div class="urge-line">You’re one step away from starting your 15-day hair ritual.</div><button class="btn-gold" id="placeOrder" type="submit" style="width:100%">${PLACE_LABEL}</button>
+  <div class="cod-note">Nothing to pay now — pay in cash when your order arrives. You’ll get an order reference to track your parcel.</div></form></div>
   <aside class="summary-panel"><h3>Order summary</h3>
    <div style="display:flex;gap:12px;align-items:center;margin-bottom:17px"><img class="summary-product-image" src="${PRODUCT_CART_IMAGE}" alt="BARUBT Hair Care Essential Oil 30ml"><div><div style="font-size:12px;font-weight:800">${esc(productName)}</div><div style="font-size:10px;color:#aebba5">30ml × ${cartCount()}</div></div></div>
    <div class="summary-row"><span>Subtotal</span><strong id="summarySubtotal">${money(cartSubtotal())}</strong></div>
@@ -1195,17 +1296,21 @@ async function submitOrder(ev){
     submitOrder.key=null;state.draft=null;state.cart=[];saveCart();state.quote=null;state.repeatOrderConfirmed=false;showSuccess(order,phone);
   }catch(e){
     $('#formError').textContent=e.message||'We could not place your order. Please try again.';
-    btn.disabled=false;btn.textContent='Place Order · Cash on Delivery';
+    btn.disabled=false;btn.textContent=PLACE_LABEL;
   }finally{submitting=false}
 }
 function showSuccess(order,phone){
+  checkoutDone=true;setFlowSteps(3);setCheckoutBack('home','Store');
   $('#checkoutTitle').textContent='Order received';
   const ref=order.public_reference;
-  $('#checkoutContent').innerHTML=`<div class="success-panel"><div class="success-mark">✓</div><h2>Thank you for your order!</h2><p>Your BARUBT order is in. Keep your reference below — you’ll need it to track your parcel.</p><div class="order-reference" id="refText">${esc(ref)}</div><div><button class="link-btn" id="copyRef" type="button">Copy reference</button></div><p style="font-size:12px">Order total: <strong style="color:#f7dfa0">${order.total_paisa!=null?money(order.total_paisa):(order._fb!=null?money(order._fb):'—')}</strong> · Cash on delivery</p><div class="success-actions"><button class="btn-gold" id="trackNow" type="button">Track this order</button><button class="btn-ghost" id="successDone" type="button">Continue browsing</button></div></div>`;
-  $('#successDone').addEventListener('click',closeCheckout);
+  $('#checkoutContent').innerHTML=`<div class="success-panel"><div class="success-mark">✓</div><h2>Thank you for your order!</h2><p>Your BARUBT order is in. Keep your reference below — you’ll need it to track your parcel.</p><div class="order-reference" id="refText">${esc(ref)}</div><div><button class="link-btn" id="copyRef" type="button">Copy reference</button></div><p style="font-size:12px">Order total: <strong style="color:#f7dfa0">${order.total_paisa!=null?money(order.total_paisa):(order._fb!=null?money(order._fb):'—')}</strong> · Cash on delivery</p><ol class="next-steps"><li><i>1</i><span>We confirm your order and reach you on WhatsApp if we need anything.</span></li><li><i>2</i><span>Your parcel is packed and sent to your city.</span></li><li><i>3</i><span>Pay in cash when it arrives, then start your 15-day ritual.</span></li></ol><div class="success-actions"><button class="btn-gold" id="trackNow" type="button">Track this order</button><button class="btn-ghost" id="successDone" type="button">Continue browsing</button></div></div>`;
+  $('#successDone').addEventListener('click',()=>go('home',{replace:true}));
   $('#copyRef').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(ref);toast('Reference copied')}catch{toast('Select and copy the reference')}});
-  $('#trackNow').addEventListener('click',()=>{closeCheckout();openTrack(ref,phone,true)});
+  $('#trackNow').addEventListener('click',()=>openTrack(ref,phone,true));
+  window.scrollTo({top:0,left:0,behavior:'instant'});
+  const t=$('#checkoutTitle');if(t){try{t.focus({preventScroll:true})}catch{}}
 }
+
 
 /* ---------- order tracking: uses the documented public Worker endpoint ---------- */
 const TRACK_STEPS_LABELS={placed:'Order placed',confirmed:'Confirmed',packed:'Packed',dispatched:'Shipped',delivered:'Delivered',delivery_failed:'Delivery attempt failed',returned:'Returned',cancelled:'Order cancelled'};
@@ -1261,10 +1366,7 @@ function trackAnother(){
   const e=$('#trackError');if(e)e.textContent='';
   const r=$('#trackRef');if(r){r.value='';try{r.focus({preventScroll:true})}catch{}scrollParent(r).scrollTo({top:0,behavior:'smooth'})}
 }
-function browseProducts(){
-  closeOverlay('#trackOverlay');
-  setTimeout(()=>{const b=$('#buy');if(b)b.scrollIntoView({behavior:'smooth',block:'start'})},320);
-}
+function browseProducts(){go('home',{replace:true});setTimeout(()=>{const b=$('#buy');if(b)b.scrollIntoView({behavior:'smooth',block:'start'})},60)}
 function renderTrackForm(ref='',phone=''){
   const recent=getRecentOrders();
   const recentMarkup=recent.length?`<section class="recent-orders"><div class="recent-orders-head"><strong>Recent orders</strong><small>Saved on this device</small></div>${recent.map((o,i)=>`<button type="button" class="recent-order" data-recent-order="${i}"><b>${esc(o.reference)}</b><small>${esc(fmtDate(o.placedAt)||'Recently placed')}</small><em>${esc(statusInfo(o.status).label)} · Track →</em></button>`).join('')}</section>`:'';
@@ -1285,10 +1387,11 @@ function renderTrackForm(ref='',phone=''){
     $('#trackRef').value=item.reference;$('#trackPhone').value=item.phone;runTrack(item.reference,item.phone);
   }));
 }
-function openTrack(ref='',phone='',auto=false){
+function openTrack(ref='',phone='',auto=false){pendingTrack={ref,phone,auto};go('track')}
+function renderTrackView({ref='',phone='',auto=false}={}){
   const remembered=store.get(CUSTOMER_KEY,{}),latest=getRecentOrders()[0];
   const chosenRef=ref||latest?.reference||'',chosenPhone=phone||remembered.phone||latest?.phone||'';
-  renderTrackForm(chosenRef,chosenPhone);openOverlay('#trackOverlay');closeMenu();
+  renderTrackForm(chosenRef,chosenPhone);
   if(auto&&chosenRef&&chosenPhone)runTrack(chosenRef,chosenPhone);
 }
 async function runTrack(refRaw,phoneRaw,{refresh=false}={}){
@@ -1425,18 +1528,16 @@ function bindControls(){
   $('#purchaseBuy').addEventListener('click',()=>handlePurchase(state.qty,'cart','set'));
   $('#buyNow')?.addEventListener('click',()=>handlePurchase(state.qty,'checkout','set'));
   $$('[data-open-track]').forEach(b=>b.addEventListener('click',()=>openTrack()));
-  $$('[data-close-cart]').forEach(b=>b.addEventListener('click',closeCart));
-  $$('[data-close-checkout]').forEach(b=>b.addEventListener('click',closeCheckout));
-  $$('[data-close-track]').forEach(b=>b.addEventListener('click',()=>closeOverlay('#trackOverlay')));
+  $$('[data-nav-back]').forEach(b=>b.addEventListener('click',()=>goBackTo(b.dataset.navBack)));
   $$('[data-close-repeat]').forEach(b=>b.addEventListener('click',()=>closeOverlay('#repeatOrderOverlay')));
-  [['#cartOverlay',closeCart],['#checkoutOverlay',closeCheckout],['#trackOverlay',()=>closeOverlay('#trackOverlay')],['#repeatOrderOverlay',()=>closeOverlay('#repeatOrderOverlay')]].forEach(([id,fn])=>$(id).addEventListener('click',e=>{if(e.target===$(id))fn()}));
+  [['#repeatOrderOverlay',()=>closeOverlay('#repeatOrderOverlay')]].forEach(([id,fn])=>$(id).addEventListener('click',e=>{if(e.target===$(id))fn()}));
   $('#menuOpen').addEventListener('click',toggleMenu);
   $$('.faq button').forEach(btn=>{btn.setAttribute('aria-expanded','false');$$('span',btn).forEach(sp=>sp.setAttribute('aria-hidden','true'));btn.addEventListener('click',()=>{const f=btn.parentElement;f.classList.toggle('open');btn.setAttribute('aria-expanded',f.classList.contains('open'))})});
   const featureCopy={frizz:['Helps reduce the look of frizz','A conditioning step designed to smooth the appearance of dry, flyaway strands.'],scalp:['A simple scalp-care ritual','Apply a few drops and massage gently into the scalp as part of your hair-care routine.'],condition:['Conditions dry-feeling strands','Use along the hair lengths to help soften the feel and improve the look of hair texture.'],curls:['Supports natural-looking curls','A nourishing finish that helps curls look smoother and more defined.'],shine:['Adds a natural-looking finish','Use sparingly through mid-lengths and ends for a soft-looking shine.']};
   {const f0=featureCopy.frizz;if(f0){$('#benefitDetailTitle').textContent=f0[0];$('#benefitDetailText').textContent=f0[1]}}
   $$('[data-feature]').forEach((b,i)=>{if(i===0)b.setAttribute('aria-pressed','true');b.addEventListener('click',()=>{const item=featureCopy[b.dataset.feature];if(!item)return;$$('[data-feature]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));$('#benefitDetailTitle').textContent=item[0];$('#benefitDetailText').textContent=item[1];$('#benefitDetail').classList.remove('detail-pop');void $('#benefitDetail').offsetWidth;$('#benefitDetail').classList.add('detail-pop')})});
   $$('[data-qstep]').forEach(b=>b.addEventListener('click',()=>{state.qty=Math.max(1,Math.min(maxQty(),state.qty+Number(b.dataset.qstep)));$('#qtyVal').textContent=state.qty}));
-  document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeCart();closeCheckout();closeOverlay('#trackOverlay');closeOverlay('#repeatOrderOverlay');closeMenu()}});
+  document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeOverlay('#repeatOrderOverlay');closeMenu()}});
   window.addEventListener('storage',e=>{if(e.key===CART_KEY){readCart();updateBadges()}});
   window.addEventListener('online',()=>{if(!state.variant)reload()});
   document.addEventListener('click',e=>{const p=$('#menuPanel');if(p&&!p.contains(e.target)&&!(e.target.closest&&e.target.closest('#menuOpen')))closeMenu()});
@@ -1464,14 +1565,14 @@ function initViewportMetrics(){
   window.addEventListener('orientationchange',()=>setTimeout(syncViewportMetrics,180),{passive:true});
   if(window.visualViewport){
     window.visualViewport.addEventListener('resize',syncViewportMetrics,{passive:true});
-    window.visualViewport.addEventListener('scroll',()=>{if(pageScrollLocked)syncViewportMetrics()},{passive:true});
+    window.visualViewport.addEventListener('scroll',()=>{if(modalLocked)syncViewportMetrics()},{passive:true});
   }
 }
 function initOverlayScrollContainment(){
-  const allowed='.drawer-body,.checkout-modal,#trackContent,.repeat-modal';
+  const allowed='.repeat-modal';
   /* touchmove containment is attached only while a sheet is open (see lock()) */
   document.addEventListener('wheel',e=>{
-    if(pageScrollLocked&&!(e.target&&e.target.closest&&e.target.closest(allowed)))e.preventDefault();
+    if(modalLocked&&!(e.target&&e.target.closest&&e.target.closest(allowed)))e.preventDefault();
   },{passive:false});
 }
 
@@ -1570,7 +1671,7 @@ function initScrollPolish(){
   };
   let restTimer=0;
   const stickyBroken=()=>{
-    if(!header||pageScrollLocked)return false;
+    if(!header||polishFrozen)return false;
     const annH=announce?announce.offsetHeight:0;
     return readPageTop()>annH+8&&Math.abs(header.getBoundingClientRect().top)>3;
   };
@@ -1581,7 +1682,7 @@ function initScrollPolish(){
   };
   const readPageTop=()=>{
     /* While a sheet is open the body is fixed. Preserve the last real page offset. */
-    if(pageScrollLocked)return lastTop;
+    if(polishFrozen)return lastTop;
     const rootTop=Number(root.scrollTop)||0;
     const winTop=Number(window.pageYOffset)||Number(window.scrollY)||0;
     return Math.max(0,rootTop,winTop);
@@ -1589,7 +1690,7 @@ function initScrollPolish(){
   const update=()=>{
     raf=0;
     const top=readPageTop();
-    if(!pageScrollLocked){lastTop=top;syncFixed();if(!fixedMode){clearTimeout(restTimer);restTimer=setTimeout(restCheck,220)}}
+    if(!polishFrozen){lastTop=top;syncFixed();if(!fixedMode){clearTimeout(restTimer);restTimer=setTimeout(restCheck,220)}}
     const total=Math.max(root.scrollHeight||0,doc.scrollHeight||0,document.body?.scrollHeight||0);
     const viewport=Math.max(1,root.clientHeight||window.innerHeight||doc.clientHeight||1);
     const max=Math.max(0,total-viewport);
@@ -1598,7 +1699,7 @@ function initScrollPolish(){
 
     /* Show the reading line only once the main header has reached the top of the viewport.
        This keeps it visually attached to the header and prevents it floating over the announcement. */
-    const pinned=!!header&&!pageScrollLocked&&top>2&&header.getBoundingClientRect().top<=1;
+    const pinned=!!header&&!polishFrozen&&top>2&&header.getBoundingClientRect().top<=1;
     doc.classList.toggle('header-pinned',pinned);
   };
   const schedule=()=>{if(!raf)raf=requestAnimationFrame(update)};
@@ -1621,12 +1722,6 @@ function initScrollPolish(){
   update();
 }
 
-function lockPageZoom(){
-  const stop=e=>e.preventDefault();
-  ['gesturestart','gesturechange','gestureend'].forEach(type=>document.addEventListener(type,stop,{passive:false}));
-  document.addEventListener('wheel',e=>{if(e.ctrlKey)e.preventDefault()},{passive:false});
-  document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&['+','=','-','0'].includes(e.key))e.preventDefault()});
-}
 function hideLoader(){
   const loader=$('#loading-screen');
   if(!loader){initResultCounter();return;}
@@ -1643,12 +1738,12 @@ function hideLoader(){
 async function init(){
   $('#year').textContent=new Date().getFullYear();
   initViewportMetrics();initOverlayScrollContainment();setBrowserTheme(true);lock();
-  lockPageZoom();updateTrackingIndicator();
+  updateTrackingIndicator();
   $$('svg:not([aria-hidden])').forEach(sv=>{sv.setAttribute('aria-hidden','true');sv.setAttribute('focusable','false')});
   setTimeout(hideLoader,4000);              /* never leave the visitor stuck on the loading screen */
   readCart();bindControls();initReveals();initScrollPolish();updateBadges();
   setTimeout(refreshActiveOrderStatus,1500);
-  if(/^#track(=|$)/.test(location.hash))openTrack();
+  route(true);
   if(applyCachedProduct())renderPrice();
   try{await loadProduct();state.loadError=null}catch(e){console.error('[BARUBT] product load failed',e);noteLoadFailure(e)}
   renderPrice();hideLoader();
