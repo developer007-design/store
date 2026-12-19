@@ -800,6 +800,11 @@ input[list]::-webkit-calendar-picker-indicator{display:none!important;opacity:0}
 .next-steps li{animation:pvFade .5s var(--ease) both}.next-steps li:nth-child(1){animation-delay:.7s}.next-steps li:nth-child(2){animation-delay:.8s}.next-steps li:nth-child(3){animation-delay:.9s}
 .already-card{max-width:420px;margin:14px auto 18px;padding:6px 18px;border:1px solid rgba(229,192,87,.22);border-radius:15px;background:rgba(255,255,255,.03);text-align:left}
 .already-card .summary-row:last-child{border-bottom:0}
+.field-msg{font-size:11.5px;font-weight:700;color:#ffab9b;line-height:1.35;max-height:0;opacity:0;overflow:hidden;transform:translateY(-4px);transition:max-height .25s ease,opacity .25s ease,transform .25s ease}
+.field.is-invalid .field-msg{max-height:48px;opacity:1;transform:none;margin-top:1px}
+.page-view .field.is-valid input,.page-view .field.is-valid select,.page-view .field.is-valid textarea{border-color:rgba(124,201,132,.55)}
+.page-view .field.is-valid input,.page-view .field.is-valid textarea{padding-right:44px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%237cc984' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5'/%3E%3C/svg%3E");background-repeat:no-repeat;background-size:20px;background-position:right 14px center}
+.page-view .field.is-valid textarea{background-position:right 14px top 14px}
 </style>
 </head>
 <body>
@@ -976,11 +981,72 @@ input[list]::-webkit-calendar-picker-indicator{display:none!important;opacity:0}
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <script>
+"use strict";
+/* Frontend-only analytics. Sends to the worker's public endpoints:
+   POST /api/v1/analytics/events and POST /api/v1/track/visitor.
+   Tracking is always on and collects no personal data (no names, phones, addresses or emails). */
+window.STORE_API = window.STORE_API || "https://store-firefly-53d1.zainabkhan1656.workers.dev";
+const Analytics = (() => {
+  const API = window.STORE_API.replace(/\/$/, "") + "/api/v1";
+  const ls = { get(k) { try { return localStorage.getItem(k); } catch { return null; } }, set(k, v) { try { localStorage.setItem(k, v); } catch {} } };
+  const ss = { get(k) { try { return sessionStorage.getItem(k); } catch { return null; } }, set(k, v) { try { sessionStorage.setItem(k, v); } catch {} } };
+  const uuid = () => (crypto.randomUUID ? crypto.randomUUID() : "s" + Date.now().toString(36) + Math.random().toString(36).slice(2, 12));
+  let sid = ls.get("sid"); if (!sid) { sid = uuid(); ls.set("sid", sid); }
+  const allowed = () => true;
+  // "/", "/cart", "/checkout", "/track" (anything after "=" is never sent)
+  const page = () => { const h = location.hash.slice(1).split("=")[0]; return h ? "/" + h : "/"; };
+  let queue = [], timer, productId = null;
+
+  const send = (path, body) =>
+    fetch(API + path, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body), keepalive: true }).catch(() => {});
+
+  function flush() { if (queue.length) send("/analytics/events", { events: queue.splice(0, 100) }); }
+
+  function track(name, x = {}) {
+    if (!allowed()) return;
+    queue.push({ name, session_id: sid, page: page(), product_id: x.product_id || undefined, metadata: x.metadata, consent: 1 });
+    clearTimeout(timer); timer = setTimeout(flush, 2000);   // batch events that happen close together
+  }
+
+  // Where did this visitor come from? Captured once per browser session.
+  function attribution() {
+    if (ss.get("attr")) return null;
+    const q = new URLSearchParams(location.search);
+    let ref = ""; try { ref = document.referrer ? new URL(document.referrer).hostname : ""; } catch {}
+    const a = { ref, source: q.get("utm_source") || "", medium: q.get("utm_medium") || "", campaign: q.get("utm_campaign") || "" };
+    ss.set("attr", "1");
+    return a;
+  }
+
+  // "Online now" on the admin Visitors page counts anyone seen in the last 5 minutes,
+  // so send a heartbeat every minute while the tab is visible.
+  function ping() { if (allowed() && !document.hidden) send("/track/visitor", { session_id: sid, page: page(), product_id: productId || undefined }); }
+  setInterval(ping, 60000);
+  document.addEventListener("visibilitychange", () => { if (!document.hidden) ping(); else flush(); });
+  addEventListener("pagehide", flush);
+
+  return {
+    track,
+    pageView() { productId = null; track("page_view", { metadata: attribution() || undefined }); ping(); },
+    product(id) { productId = id; track("product_view", { product_id: id }); ping(); },
+    search(term) { track("search", { metadata: { term: String(term).slice(0, 80) } }); },
+    filter(f) { track("filter_used", { metadata: f }); },
+    addToCart(id, variant, qty, valuePaisa) { track("add_to_cart", { product_id: id, metadata: { variant, qty, value_paisa: valuePaisa } }); },
+    removeFromCart() { track("remove_from_cart"); },
+    checkout(valuePaisa) { track("checkout_started", { metadata: { value_paisa: valuePaisa } }); },
+    order(valuePaisa) { track("order_submitted", { metadata: { value_paisa: valuePaisa } }); flush(); },
+  };
+})();
+window.Analytics = Analytics;
+</script>
+<script>
 (()=>{
 'use strict';
 /* ===== BARUBT storefront logic ===== */
 const STORE_API='https://store-firefly-53d1.zainabkhan1656.workers.dev';
 const PRODUCT_ID='prd_0cfec2655da04c0b';
+/* analytics never blocks the store: every call is guarded */
+const track=(m,...a)=>{try{if(typeof Analytics!=='undefined')Analytics[m](...a)}catch{}};
 const CART_KEY='barubt_single_product_cart_v1';
 const CUSTOMER_KEY='barubt_customer';
 const PRODUCT_CACHE_KEY='barubt_product_cache_v1';
@@ -1106,9 +1172,13 @@ function updateBadges(){
 function addToCart(q=1,mode='add'){
   if(!state.variant||state.available<=0){toast(state.loadError?'The store is not connected right now. Please retry.':'This product is not available right now.');return false}
   const ex=state.cart.find(i=>i.variant_id===state.variant.id);
+  const qtyBefore=ex?ex.quantity:0;
   if(ex){if(mode==='set')ex.quantity=Math.min(q,maxQty());else if(mode==='add')ex.quantity=Math.min(ex.quantity+q,maxQty())}
   else state.cart=[{product_id:PRODUCT_ID,variant_id:state.variant.id,product_name:productName,sku:state.variant.sku||'BARUBT-30ML',unit_price_paisa:state.pricePaisa,quantity:Math.min(q,maxQty())}];
-  saveCart();return true;
+  saveCart();
+  const added=(state.cart.find(i=>i.variant_id===state.variant.id)||{quantity:0}).quantity-qtyBefore;
+  if(added>0)track('addToCart',PRODUCT_ID,state.variant.sku||state.variant.id,added,state.pricePaisa*added);
+  return true;
 }
 function showRepeatOrderPrompt(order){
   const placed=order.placedAt?new Date(order.placedAt).toLocaleDateString('en-PK',{day:'numeric',month:'short',year:'numeric'}):'Recently';
@@ -1171,6 +1241,7 @@ function showView(v){
   if($$('.overlay.show').length)closeOverlay('#repeatOrderOverlay');
   if(currentView==='home'&&v!=='home')homeY=window.scrollY||window.pageYOffset||0;
   const was=currentView;currentView=v;
+  track('pageView');
   if(v==='home'){
     root.classList.remove('in-page');root.removeAttribute('data-view');polishFrozen=false;document.title=BASE_TITLE;
     if(was!=='home')window.scrollTo({top:homeY,left:0,behavior:'instant'});
@@ -1179,7 +1250,7 @@ function showView(v){
     if(v==='cart'){renderCart();setFlowSteps(1)}
     else if(v==='checkout'){
       if(!checkoutDone&&!state.cart.length){go('cart',{replace:true});return}
-      if(!checkoutDone){renderCheckout();setFlowSteps(2)}else setFlowSteps(3);
+      if(!checkoutDone){renderCheckout();setFlowSteps(2);track('checkout',cartSubtotal())}else setFlowSteps(3);
     }else{const p=pendingTrack||{};pendingTrack=null;renderTrackView(p);setFlowSteps(0)}
     const pvEl=$(v==='cart'?'#viewCart':v==='checkout'?'#viewCheckout':'#viewTrack');
     if(pvEl){pvEl.classList.remove('enter');void pvEl.offsetWidth;pvEl.classList.add('enter');clearTimeout(showView.t);showView.t=setTimeout(()=>pvEl.classList.remove('enter'),1500)}
@@ -1227,9 +1298,9 @@ function renderCart(){
   foot.innerHTML=`<div class="cart-summary"><h3>Order summary</h3><div class="summary-row"><span>Subtotal · ${n} item${n>1?'s':''}</span><strong>${money(cartSubtotal())}</strong></div><div class="summary-row"><span>Delivery</span><strong>Calculated at checkout</strong></div><button type="button" class="btn-gold" id="cartCheckout">Continue to Checkout →</button><button type="button" class="btn-ghost" id="cartContinue">Continue shopping</button><ul class="assure"><li>Cash on delivery — nothing to pay now</li><li>Track your parcel with your order reference</li><li>Locally made Rosemary &amp; Batana blend</li></ul></div>`;
   $$('[data-qty]',body).forEach(b=>b.addEventListener('click',()=>{
     const it=state.cart[+b.dataset.index];if(!it)return;const q=it.quantity+Number(b.dataset.qty);
-    if(q<1)state.cart.splice(+b.dataset.index,1);else it.quantity=Math.min(q,maxQty());
+    if(q<1){state.cart.splice(+b.dataset.index,1);track('removeFromCart')}else{const before=it.quantity;it.quantity=Math.min(q,maxQty());if(it.quantity>before)track('addToCart',PRODUCT_ID,it.sku||it.variant_id,it.quantity-before,it.unit_price_paisa*(it.quantity-before));else if(it.quantity<before)track('removeFromCart')}
     saveCart();bumpNext=true;renderCart()}));
-  $$('[data-remove]',body).forEach(b=>b.addEventListener('click',()=>{state.cart.splice(+b.dataset.remove,1);saveCart();renderCart()}));
+  $$('[data-remove]',body).forEach(b=>b.addEventListener('click',()=>{state.cart.splice(+b.dataset.remove,1);track('removeFromCart');saveCart();renderCart()}));
   if(bumpNext){bumpNext=false;$$('#cartBody .qty-control b,#cartBody .line-price,#cartFoot .summary-row strong').forEach(e=>e.classList.add('bump'))}
   $('#cartCheckout').addEventListener('click',openCheckout);
   $('#cartContinue').addEventListener('click',()=>goBackTo('home'));
@@ -1270,6 +1341,7 @@ function renderPrice(){
   const stock=$('#stockNote');
   if(stock){if(ok&&state.available>0&&state.available<=10){stock.textContent=`Only ${state.available} left in stock`;stock.classList.remove('hidden')}else stock.classList.add('hidden')}
   updateBadges();
+  if(state.variant&&!renderPrice.tracked){renderPrice.tracked=true;track('product',PRODUCT_ID)}
   if(currentView==='cart')renderCart();
 }
 function applyCachedProduct(){
@@ -1342,6 +1414,7 @@ function renderCheckout(){
   const formEl=$('#orderForm');
   const saveDraft=()=>{state.draft={name:$('#custName').value,phone:$('#custPhone').value,email:$('#custEmail').value,address_line1:$('#custAddress').value,address_line2:$('#custLandmark').value,city:$('#custCity').value,province:$('#custProvince').value}};
   formEl.addEventListener('input',saveDraft);formEl.addEventListener('change',saveDraft);
+  initLiveValidation();
   if(saved.city)calculateShipping(false);
 }
 let quoteSeq=0;
@@ -1367,15 +1440,10 @@ async function calculateShipping(showToast){
 let submitting=false;
 async function submitOrder(ev){
   ev.preventDefault();if(submitting)return;
-  const err=(m,field)=>{$('#formError').textContent=m;$$('#orderForm [aria-invalid]').forEach(x=>{x.removeAttribute('aria-invalid');x.removeAttribute('aria-describedby')});if(m&&field){field.setAttribute('aria-invalid','true');field.setAttribute('aria-describedby','formError');try{field.focus()}catch{}}return false};err('');
+  const err=(m,field)=>{$('#formError').textContent=m;if(m&&field){try{field.focus()}catch{}}return false};err('');
   const phone=normPhone($('#custPhone').value);
   const customer={name:$('#custName').value.trim(),phone,email:$('#custEmail').value.trim().toLowerCase()||undefined,address_line1:$('#custAddress').value.trim(),address_line2:$('#custLandmark').value.trim()||undefined,city:$('#custCity').value.trim(),province:$('#custProvince').value};
-  if(customer.name.length<2)return err('Please enter your full name.',$('#custName'));
-  if(!validPhone(phone))return err('Enter a valid mobile number with 10–15 digits. Keep the same number format for order tracking.',$('#custPhone'));
-  if(customer.email&&!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(customer.email))return err('Please enter a valid email address, or leave it blank.',$('#custEmail'));
-  if(customer.address_line1.length<8)return err('Please enter your complete delivery address.',$('#custAddress'));
-  if(!customer.city)return err('Please enter your city.',$('#custCity'));
-  if(!customer.province)return err('Please select your province or region.',$('#custProvince'));
+  const bad=validateAllFields();if(bad)return err(bad.msg,bad.el);
   if(!state.cart.length)return err('Your cart is empty.');
   const recent=activeRecentOrder();if(recent&&!state.repeatOrderConfirmed){state.pendingPurchase={quantity:cartCount(),destination:'checkout',alreadyInCart:true};showRepeatOrderPrompt(recent);return err('You already have an order in progress. Track it first, or choose to place another order.');}
   const btn={set disabled(v){$$('.place-btn').forEach(b=>b.disabled=v)},set textContent(v){$$('.place-btn').forEach(b=>b.textContent=v)}};submitting=true;btn.disabled=true;btn.textContent='Placing your order…';
@@ -1394,6 +1462,7 @@ async function submitOrder(ev){
     order.public_reference=ref;order._fb=fallbackTotal;
     store.set(CUSTOMER_KEY,{...customer,phone:customer.phone});
     rememberRecentOrder(ref,phone,order);
+    track('order',Number(order.total_paisa)||fallbackTotal);
     submitOrder.key=null;state.draft=null;state.cart=[];saveCart();state.quote=null;state.repeatOrderConfirmed=false;showSuccess(order,phone);
   }catch(e){
     btn.disabled=false;btn.textContent=PLACE_LABEL;
@@ -1402,6 +1471,46 @@ async function submitOrder(ev){
   }finally{submitting=false}
 }
 const ORDER_STATUS_TEXT={placed:'Order placed',confirmed:'Confirmed',packed:'Packed',dispatched:'Shipped',delivery_failed:'Delivery attempt failed'};
+/* ---------- live (real-time) checkout validation ---------- */
+const FIELD_RULES={
+  custName:v=>v.trim().length>=2?'':'Please enter your full name.',
+  custPhone:v=>{const d=normPhone(v);if(!v.trim())return 'Please enter your WhatsApp number.';return validPhone(d)?'':`Enter 10–15 digits — you’ve typed ${d.length}.`},
+  custEmail:v=>!v.trim()||/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v.trim())?'':'Enter a valid email like name@example.com, or leave it blank.',
+  custAddress:v=>v.trim().length>=8?'':(v.trim()?'Add a little more — house, street and area.':'Please enter your complete delivery address.'),
+  custCity:v=>v.trim()?'':'Please enter your city.',
+  custProvince:v=>v?'':'Please select your province or region.'
+};
+function paintField(el,msg,show){
+  const f=el.closest('.field');if(!f)return;
+  let m=f.querySelector('.field-msg');
+  if(!m){m=document.createElement('div');m.className='field-msg';m.id=el.id+'Msg';m.setAttribute('aria-live','polite');el.insertAdjacentElement('afterend',m)}
+  const invalid=!!msg&&show,valid=!msg&&String(el.value||'').trim()!=='';
+  f.classList.toggle('is-invalid',invalid);f.classList.toggle('is-valid',valid);
+  m.textContent=invalid?msg:'';
+  if(invalid){el.setAttribute('aria-invalid','true');el.setAttribute('aria-describedby',m.id)}else{el.removeAttribute('aria-invalid');el.removeAttribute('aria-describedby')}
+}
+function validateAllFields(){
+  let first=null;
+  Object.keys(FIELD_RULES).forEach(id=>{const el=$('#'+id);if(!el)return;if(el._touch)el._touch();const msg=FIELD_RULES[id](el.value);if(msg&&!first)first={el,msg}});
+  return first;
+}
+function initLiveValidation(){
+  const form=$('#orderForm');if(!form)return;
+  Object.keys(FIELD_RULES).forEach(id=>{
+    const el=$('#'+id);if(!el)return;
+    let touched=false;
+    const run=show=>paintField(el,FIELD_RULES[id](el.value),show);
+    /* errors appear once the customer has left the field, then update on every keystroke; a correct value shows a tick straight away */
+    el.addEventListener('input',()=>run(touched));
+    el.addEventListener('change',()=>{touched=true;run(true)});
+    el.addEventListener('blur',()=>{touched=true;run(true)});
+    el._touch=()=>{touched=true;run(true)};
+    if(String(el.value||'').trim())run(false);
+  });
+  const city=$('#custCity'),prov=$('#custProvince');
+  if(city&&prov)city.addEventListener('input',()=>setTimeout(()=>{if(prov.value)paintField(prov,'',true)},0));
+  form.addEventListener('input',()=>{const fe=$('#formError');if(fe&&fe.textContent&&!submitting)fe.textContent=''});
+}
 function showAlreadyPlaced(d,typedPhone){
   const ref=String(d.order_number||d.public_reference||'');
   const masked=/[*•xX]{2,}/.test(String(d.mobile_number||''));
