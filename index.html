@@ -798,6 +798,8 @@ input[list]::-webkit-calendar-picker-indicator{display:none!important;opacity:0}
 .success-panel>*:not(.success-mark){animation:pvIn .6s var(--ease) both}
 .success-panel>h2{animation-delay:.35s}.success-panel>p:nth-of-type(1){animation-delay:.42s}.success-panel>.order-reference{animation-delay:.5s}.success-panel>div:nth-of-type(2){animation-delay:.56s}.success-panel>.next-steps{animation-delay:.64s}.success-panel>.success-actions{animation-delay:.74s}
 .next-steps li{animation:pvFade .5s var(--ease) both}.next-steps li:nth-child(1){animation-delay:.7s}.next-steps li:nth-child(2){animation-delay:.8s}.next-steps li:nth-child(3){animation-delay:.9s}
+.already-card{max-width:420px;margin:14px auto 18px;padding:6px 18px;border:1px solid rgba(229,192,87,.22);border-radius:15px;background:rgba(255,255,255,.03);text-align:left}
+.already-card .summary-row:last-child{border-bottom:0}
 </style>
 </head>
 <body>
@@ -1036,7 +1038,7 @@ function updateTrackingIndicator(){
 }
 
 /* ---------- network ---------- */
-class ApiError extends Error{constructor(m,code,status){super(m);this.code=code;this.status=status}}
+class ApiError extends Error{constructor(m,code,status,details){super(m);this.code=code;this.status=status;this.details=details}}
 async function rawFetch(path,{method='GET',body=null,headers={},timeout=15000,cache='default'}={}){
   const ctrl=new AbortController();const t=setTimeout(()=>ctrl.abort(),timeout);
   try{
@@ -1055,7 +1057,7 @@ async function api(path,opts={}){
   if(!json)throw new ApiError(`The store returned an unreadable response (${res.status}). Please try again.`,'bad_response',res.status);
   if(!res.ok||json.ok===false){
     const e=json.error||{};
-    const err=new ApiError(e.message||json.message||`Request failed (${res.status})`,e.code,res.status);
+    const err=new ApiError(e.message||json.message||`Request failed (${res.status})`,e.code,res.status,e.details);
     err.retryAfter=res.headers.get('Retry-After');
     throw err;
   }
@@ -1065,6 +1067,24 @@ async function api(path,opts={}){
    A failed/ambiguous request is not automatically re-posted, to avoid duplicate orders. */
 async function postOrder(body,key){
   return api('/api/v1/orders',{method:'POST',body,headers:{'Idempotency-Key':key}});
+}
+
+/* ---------- device fingerprint (used by the store to spot duplicate orders) ---------- */
+async function sha256Hex(text){const buf=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(text));return [...new Uint8Array(buf)].map(b=>b.toString(16).padStart(2,'0')).join('')}
+function persistentDeviceId(){
+  let id=null;
+  try{id=localStorage.getItem('did')}catch{}
+  if(!id){const m=document.cookie.match(/(?:^|; )did=([^;]*)/);id=m?decodeURIComponent(m[1]):null}
+  id=id||(crypto.randomUUID?crypto.randomUUID():'d'+Date.now().toString(36)+Math.random().toString(36).slice(2,12));
+  try{localStorage.setItem('did',id)}catch{}
+  try{document.cookie='did='+encodeURIComponent(id)+'; max-age=63072000; path=/; SameSite=Lax'+(location.protocol==='https:'?'; Secure':'')}catch{}
+  return id;
+}
+async function getDeviceFingerprint(){
+  try{
+    const traits=[navigator.userAgent,navigator.language,navigator.platform,screen.width+'x'+screen.height+'x'+screen.colorDepth,Intl.DateTimeFormat().resolvedOptions().timeZone,navigator.hardwareConcurrency||''].join('|');
+    return await sha256Hex(persistentDeviceId()+'|'+traits);
+  }catch{return undefined}
 }
 
 /* ---------- toast ---------- */
@@ -1366,7 +1386,8 @@ async function submitOrder(ev){
   /* a changed order gets a fresh key; an identical retry reuses it */
   if(!submitOrder.key||submitOrder.sig!==orderSig){submitOrder.key='ord_'+Date.now().toString(36)+'_'+Math.random().toString(36).slice(2,10);submitOrder.sig=orderSig}
   try{
-    const resp=await postOrder(orderBody,submitOrder.key);
+    const device_fingerprint=await getDeviceFingerprint();
+    const resp=await postOrder(device_fingerprint?{...orderBody,device_fingerprint}:orderBody,submitOrder.key);
     const order=resp.order||resp;
     const ref=order.public_reference||order.reference||resp.public_reference;
     if(!ref)throw new ApiError('The store did not return a public order reference. Please contact the store before trying again.','no_ref',0);
@@ -1375,9 +1396,25 @@ async function submitOrder(ev){
     rememberRecentOrder(ref,phone,order);
     submitOrder.key=null;state.draft=null;state.cart=[];saveCart();state.quote=null;state.repeatOrderConfirmed=false;showSuccess(order,phone);
   }catch(e){
-    $('#formError').textContent=e.message||'We could not place your order. Please try again.';
     btn.disabled=false;btn.textContent=PLACE_LABEL;
+    if(e&&e.code==='ORDER_ALREADY_PLACED'){submitOrder.key=null;showAlreadyPlaced(e.details||{},phone);return}
+    $('#formError').textContent=e.message||'We could not place your order. Please try again.';
   }finally{submitting=false}
+}
+const ORDER_STATUS_TEXT={placed:'Order placed',confirmed:'Confirmed',packed:'Packed',dispatched:'Shipped',delivery_failed:'Delivery attempt failed'};
+function showAlreadyPlaced(d,typedPhone){
+  const ref=String(d.order_number||d.public_reference||'');
+  const masked=/[*•xX]{2,}/.test(String(d.mobile_number||''));
+  const total=Number(d.total_paisa);
+  const placed=d.placed_at?new Date(d.placed_at).toLocaleDateString('en-PK',{day:'numeric',month:'short',year:'numeric'}):'';
+  const row=(k,v)=>v?`<div class="summary-row"><span>${k}</span><strong>${esc(v)}</strong></div>`:'';
+  setFlowSteps(2);$('#checkoutTitle').textContent='Order already placed';
+  $('#checkoutContent').innerHTML=`<div class="success-panel"><div class="success-mark">✓</div><h2>Your order is already placed</h2><p>We already have an order for you, so there’s nothing more to do. Please wait while we process it.</p><div class="already-card">${row('Order number',ref)}${row('Mobile number',d.mobile_number)}${row('Status',ORDER_STATUS_TEXT[d.order_status]||d.order_status)}${row('Placed on',placed)}${Number.isFinite(total)&&total>0?row('Total',money(total)):''}</div>${masked?'<p style="font-size:12px">For your privacy the number is partly hidden. Use the mobile number from that order to track it.</p>':''}<div class="success-actions"><button class="btn-gold" id="apTrack" type="button">Track my order</button><button class="btn-ghost" id="apHome" type="button">Back to shop</button></div></div>`;
+  $('#apTrack').addEventListener('click',()=>openTrack(ref,masked?'':typedPhone,!masked));
+  $('#apHome').addEventListener('click',()=>go('home',{replace:true}));
+  if(ref)rememberRecentOrder(ref,masked?'':typedPhone,d);
+  window.scrollTo({top:0,left:0,behavior:'instant'});
+  const t=$('#checkoutTitle');if(t){try{t.focus({preventScroll:true})}catch{}}
 }
 function showSuccess(order,phone){
   checkoutDone=true;setFlowSteps(3);setCheckoutBack('home','Store');
