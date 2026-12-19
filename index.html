@@ -723,6 +723,81 @@ html.in-page.is-standalone body{padding-top:0}
   .page-view .success-panel h2{font-size:31px}
 }
 @media(max-width:360px){.pv-title{font-size:19px}.pv-back span{display:none}.pv-back{padding:0 10px 0 7px}}
+
+/* ===== compact, even checkout form + desktop layout where Place Order is always in view ===== */
+.page-view .form-panel{padding:22px}
+.page-view .form-panel h3,.page-view .summary-panel h3{margin-bottom:12px}
+.assure-chips{margin:0 0 16px}
+.page-view .field{align-content:start;align-self:start;gap:5px;margin-bottom:12px}
+.page-view .field label{font-size:10px;transition:color .2s}
+.page-view .field input,.page-view .field select,.page-view .field textarea{height:46px;min-height:46px;padding:0 14px;border-radius:12px;line-height:1.3;transition:border-color .2s,box-shadow .25s,background .25s}
+.page-view .field textarea{height:auto;min-height:74px;padding:12px 14px;resize:none}
+.page-view .field select{padding-right:38px}
+.page-view .field input:hover,.page-view .field select:hover,.page-view .field textarea:hover{border-color:rgba(235,198,94,.42)}
+.page-view .field input:focus,.page-view .field select:focus,.page-view .field textarea:focus{border-color:var(--gold);background:#071a0c;box-shadow:0 0 0 4px rgba(232,192,79,.14)}
+.page-view .field:focus-within label{color:var(--gold2)}
+.page-view .field-help{margin-top:0;font-size:10.5px}
+.page-view [aria-invalid="true"]{border-color:#ff9a88!important;box-shadow:0 0 0 4px rgba(255,154,136,.12)!important;animation:shake .4s}
+input[list]::-webkit-calendar-picker-indicator{display:none!important;opacity:0}
+.quote-btn{width:100%;min-height:40px;padding:8px 14px;font-size:12px;margin-top:2px}
+.side-place{margin-top:16px}
+.side-place .place-btn{width:100%}
+.form-place .place-btn{width:100%}
+.cod-note{margin-top:10px}
+@media(min-width:701px){
+  .page-view .form-grid{grid-template-columns:1fr 1fr;grid-template-areas:"name phone" "email land" "addr addr" "city prov";column-gap:14px;row-gap:0}
+  .page-view .form-grid .f-name{grid-area:name}.page-view .form-grid .f-phone{grid-area:phone}.page-view .form-grid .f-email{grid-area:email}.page-view .form-grid .f-land{grid-area:land}
+  .page-view .form-grid .f-addr{grid-area:addr}.page-view .form-grid .f-city{grid-area:city}.page-view .form-grid .f-prov{grid-area:prov}
+}
+@media(min-width:861px){
+  .form-place,.mini-total{display:none!important}
+  .pv-head-inner{min-height:56px}.flow-steps{margin-top:12px}.pv-body{margin-top:16px}.cart-summary{top:74px}.page-view .summary-panel{top:74px}
+}
+@media(max-width:860px){
+  .side-place{display:none}
+  .page-view .checkout-layout{grid-template-columns:1fr}
+  .mini-total{display:flex!important}
+}
+
+/* ===== motion ===== */
+@keyframes pvIn{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+@keyframes pvFade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@keyframes lineGrow{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+@keyframes stepPulse{50%{box-shadow:0 0 0 9px rgba(232,192,91,0)}}
+@keyframes ctaGlow{0%,100%{box-shadow:0 8px 24px rgba(210,164,50,.2)}50%{box-shadow:0 8px 36px rgba(240,203,95,.5)}}
+@keyframes bump{40%{transform:scale(1.28);color:#fff}}
+@keyframes pop{0%{transform:scale(1)}35%{transform:scale(1.14);color:#fff}100%{transform:scale(1)}}
+@keyframes shake{20%,60%{transform:translateX(-5px)}40%,80%{transform:translateX(5px)}}
+@keyframes floaty{50%{transform:translateY(-8px) rotate(8deg)}}
+@keyframes markPop{0%{transform:scale(.2);opacity:0}60%{transform:scale(1.12);opacity:1}100%{transform:scale(1)}}
+@keyframes ring{0%{transform:scale(.9);opacity:.8}100%{transform:scale(1.7);opacity:0}}
+@keyframes burst{0%{transform:rotate(var(--a)) translateY(0) scale(1);opacity:1}100%{transform:rotate(var(--a)) translateY(calc(var(--d) * -1)) scale(.3);opacity:0}}
+.page-view.enter .pv-head{animation:pvFade .35s var(--ease) both}
+.page-view.enter .flow-steps{animation:pvFade .45s .05s var(--ease) both}
+.page-view.enter .cart-card,.page-view.enter .cart-empty,.page-view.enter .form-panel,.page-view.enter .track-wrap>*{animation:pvIn .55s .08s var(--ease) both}
+.page-view.enter .cart-summary,.page-view.enter .summary-panel{animation:pvIn .55s .18s var(--ease) both}
+.page-view.enter .cart-perks{animation:pvIn .55s .28s var(--ease) both}
+.page-view.enter .form-grid .field{animation:pvFade .45s var(--ease) both}
+.page-view.enter .form-grid .field:nth-child(1){animation-delay:.16s}.page-view.enter .form-grid .field:nth-child(2){animation-delay:.21s}.page-view.enter .form-grid .field:nth-child(3){animation-delay:.26s}.page-view.enter .form-grid .field:nth-child(4){animation-delay:.31s}.page-view.enter .form-grid .field:nth-child(5){animation-delay:.36s}.page-view.enter .form-grid .field:nth-child(6){animation-delay:.41s}.page-view.enter .form-grid .field:nth-child(7){animation-delay:.46s}
+.flow-steps li.done:not(:last-child):after{transform-origin:left;animation:lineGrow .7s .15s var(--ease) both}
+.flow-steps li.now i{animation:stepPulse 2.2s ease-in-out infinite}
+.place-btn:not(:disabled),#cartCheckout{animation:ctaGlow 2.8s ease-in-out infinite}
+.place-btn:hover,#cartCheckout:hover{animation:none}
+.pv-back svg{transition:transform .2s}.pv-back:hover svg{transform:translateX(-3px)}
+.cart-line .cart-product-image{transition:transform .35s var(--ease)}.cart-line:hover .cart-product-image{transform:scale(1.04) rotate(-1deg)}
+.qty-control button{transition:background .2s,color .2s}.qty-control button:hover{background:rgba(232,192,91,.2);color:#fff}.qty-control button:active{transform:scale(.9)}
+.qty-control b,.line-price,.cart-summary .summary-row strong,.summary-row strong,.summary-row.total strong{display:inline-block}
+.bump{animation:bump .38s var(--ease)}.pop{animation:pop .5s var(--ease)}
+.cart-empty-mark{display:inline-block;animation:floaty 3.4s ease-in-out infinite}
+.assure-chips span{transition:transform .2s,border-color .2s}.assure-chips span:hover{transform:translateY(-2px);border-color:var(--gold)}
+.success-mark{position:relative;animation:markPop .75s cubic-bezier(.2,1.3,.3,1) both}
+.success-mark:after{content:"";position:absolute;inset:-6px;border-radius:50%;border:2px solid var(--gold);opacity:0;animation:ring 1.6s .45s ease-out 2}
+.confetti{position:absolute;left:50%;top:50%;width:0;height:0;pointer-events:none}
+.confetti i{position:absolute;left:-4px;top:-4px;width:8px;height:8px;border-radius:50%;background:var(--gold2);opacity:0;animation:burst var(--s,.9s) .35s ease-out both}
+.confetti i:nth-child(3n){background:#fff1b8;width:6px;height:6px}.confetti i:nth-child(3n+1){background:var(--gold);border-radius:2px}
+.success-panel>*:not(.success-mark){animation:pvIn .6s var(--ease) both}
+.success-panel>h2{animation-delay:.35s}.success-panel>p:nth-of-type(1){animation-delay:.42s}.success-panel>.order-reference{animation-delay:.5s}.success-panel>div:nth-of-type(2){animation-delay:.56s}.success-panel>.next-steps{animation-delay:.64s}.success-panel>.success-actions{animation-delay:.74s}
+.next-steps li{animation:pvFade .5s var(--ease) both}.next-steps li:nth-child(1){animation-delay:.7s}.next-steps li:nth-child(2){animation-delay:.8s}.next-steps li:nth-child(3){animation-delay:.9s}
 </style>
 </head>
 <body>
@@ -1086,6 +1161,8 @@ function showView(v){
       if(!checkoutDone&&!state.cart.length){go('cart',{replace:true});return}
       if(!checkoutDone){renderCheckout();setFlowSteps(2)}else setFlowSteps(3);
     }else{const p=pendingTrack||{};pendingTrack=null;renderTrackView(p);setFlowSteps(0)}
+    const pvEl=$(v==='cart'?'#viewCart':v==='checkout'?'#viewCheckout':'#viewTrack');
+    if(pvEl){pvEl.classList.remove('enter');void pvEl.offsetWidth;pvEl.classList.add('enter');clearTimeout(showView.t);showView.t=setTimeout(()=>pvEl.classList.remove('enter'),1500)}
     document.title=VIEW_TITLES[v]+' · BARUBT';
     window.scrollTo({top:0,left:0,behavior:'instant'});
     const h=$(v==='cart'?'#cartTitle':v==='checkout'?'#checkoutTitle':'#trackTitle');
@@ -1108,6 +1185,8 @@ window.addEventListener('hashchange',()=>route());
 
 const openCart=()=>go('cart');
 const closeCart=()=>{if(currentView==='cart')goBackTo('home')};
+let bumpNext=false;
+function popEl(e){if(!e)return;e.classList.remove('pop');void e.offsetWidth;e.classList.add('pop')}
 function renderCart(){
   updateBadges();
   const body=$('#cartBody'),foot=$('#cartFoot');
@@ -1129,8 +1208,9 @@ function renderCart(){
   $$('[data-qty]',body).forEach(b=>b.addEventListener('click',()=>{
     const it=state.cart[+b.dataset.index];if(!it)return;const q=it.quantity+Number(b.dataset.qty);
     if(q<1)state.cart.splice(+b.dataset.index,1);else it.quantity=Math.min(q,maxQty());
-    saveCart();renderCart()}));
+    saveCart();bumpNext=true;renderCart()}));
   $$('[data-remove]',body).forEach(b=>b.addEventListener('click',()=>{state.cart.splice(+b.dataset.remove,1);saveCart();renderCart()}));
+  if(bumpNext){bumpNext=false;$$('#cartBody .qty-control b,#cartBody .line-price,#cartFoot .summary-row strong').forEach(e=>e.classList.add('bump'))}
   $('#cartCheckout').addEventListener('click',openCheckout);
   $('#cartContinue').addEventListener('click',()=>goBackTo('home'));
 }
@@ -1208,25 +1288,25 @@ function renderCheckout(){
   const saved={...store.get(CUSTOMER_KEY,{}),...(state.draft||{})};$('#checkoutTitle').textContent='Complete your order';
   $('#checkoutContent').innerHTML=`<div class="checkout-layout"><div class="form-panel"><h3>Delivery details</h3><div class="assure-chips"><span>✓ Pay on delivery</span><span>✓ No advance payment</span><span>✓ Track your parcel</span></div><form id="orderForm" novalidate>
   <div class="form-grid">
-   <div class="field"><label for="custName">Full name *</label><input id="custName" name="name" autocomplete="shipping name" autocapitalize="words" enterkeyhint="next" placeholder="Your full name" value="${esc(saved.name||'')}" required></div>
-   <div class="field"><label for="custPhone">WhatsApp number *</label><input id="custPhone" name="phone" type="tel" inputmode="tel" autocomplete="tel" enterkeyhint="next" autocorrect="off" spellcheck="false" maxlength="20" placeholder="03XXXXXXXXX or +92…" value="${esc(saved.phone||'')}" required><small class="field-help">Use the WhatsApp number where we can reach you about delivery.</small></div>
-   <div class="field full"><label for="custEmail">Email (recommended)</label><input id="custEmail" name="email" type="email" inputmode="email" autocomplete="email" autocapitalize="none" autocorrect="off" spellcheck="false" enterkeyhint="next" maxlength="120" placeholder="you@example.com" value="${esc(saved.email||'')}"><small class="field-help">We'll email your order confirmation and updates.</small></div>
-   <div class="field full"><label for="custAddress">Complete address *</label><textarea id="custAddress" name="street-address" rows="2" autocomplete="shipping street-address" enterkeyhint="next" placeholder="House no., street, area" required>${esc(saved.address_line1||'')}</textarea></div>
-   <div class="field"><label for="custCity">City *</label><input id="custCity" name="address-level2" list="cityList" autocomplete="shipping address-level2" enterkeyhint="next" autocapitalize="words" placeholder="e.g. Lahore" value="${esc(saved.city||'')}" required><datalist id="cityList">${Object.keys(cityProvince).map(c=>`<option value="${c}">`).join('')}</datalist></div>
-   <div class="field"><label for="custProvince">Province / region *</label><select id="custProvince" name="address-level1" autocomplete="shipping address-level1" required><option value="">Select province</option>${provinces.map(p=>`<option value="${p}" ${saved.province===p?'selected':''}>${p}</option>`).join('')}</select></div>
-   <div class="field full"><label for="custLandmark">Area / landmark (optional)</label><input id="custLandmark" name="address-line2" autocomplete="shipping address-line2" enterkeyhint="done" placeholder="Nearby landmark" value="${esc(saved.address_line2||'')}"></div>
+   <div class="field f-name"><label for="custName">Full name *</label><input id="custName" name="name" autocomplete="shipping name" autocapitalize="words" enterkeyhint="next" placeholder="Your full name" value="${esc(saved.name||'')}" required></div>
+   <div class="field f-phone"><label for="custPhone">WhatsApp number *</label><input id="custPhone" name="phone" type="tel" inputmode="tel" autocomplete="tel" enterkeyhint="next" autocorrect="off" spellcheck="false" maxlength="20" placeholder="03XXXXXXXXX or +92…" value="${esc(saved.phone||'')}" required><small class="field-help">We’ll message you here about delivery.</small></div>
+   <div class="field full f-email"><label for="custEmail">Email (recommended)</label><input id="custEmail" name="email" type="email" inputmode="email" autocomplete="email" autocapitalize="none" autocorrect="off" spellcheck="false" enterkeyhint="next" maxlength="120" placeholder="you@example.com" value="${esc(saved.email||'')}"><small class="field-help">For your order confirmation and updates.</small></div>
+   <div class="field full f-addr"><label for="custAddress">Complete address *</label><textarea id="custAddress" name="street-address" rows="2" autocomplete="shipping street-address" enterkeyhint="next" placeholder="House no., street, area" required>${esc(saved.address_line1||'')}</textarea></div>
+   <div class="field f-city"><label for="custCity">City *</label><input id="custCity" name="address-level2" list="cityList" autocomplete="shipping address-level2" enterkeyhint="next" autocapitalize="words" placeholder="e.g. Lahore" value="${esc(saved.city||'')}" required><datalist id="cityList">${Object.keys(cityProvince).map(c=>`<option value="${c}">`).join('')}</datalist></div>
+   <div class="field f-prov"><label for="custProvince">Province / region *</label><select id="custProvince" name="address-level1" autocomplete="shipping address-level1" required><option value="">Select province</option>${provinces.map(p=>`<option value="${p}" ${saved.province===p?'selected':''}>${p}</option>`).join('')}</select></div>
+   <div class="field full f-land"><label for="custLandmark">Area / landmark (optional)</label><input id="custLandmark" name="address-line2" autocomplete="shipping address-line2" enterkeyhint="done" placeholder="Nearby landmark" value="${esc(saved.address_line2||'')}"></div>
   </div>
   <div id="formError" class="form-error" role="alert" aria-live="polite"></div>
   <div class="mini-total" aria-live="polite"><div><b>Total</b><small id="miniShip">Delivery: Enter your city</small></div><strong id="miniTotal"></strong></div>
-  <div class="urge-line">You’re one step away from starting your 15-day hair ritual.</div><button class="btn-gold" id="placeOrder" type="submit" style="width:100%">${PLACE_LABEL}</button>
-  <div class="cod-note">Nothing to pay now — pay in cash when your order arrives. You’ll get an order reference to track your parcel.</div></form></div>
+  <div class="form-place"><div class="urge-line">You’re one step away from starting your 15-day hair ritual.</div><button class="btn-gold place-btn" id="placeOrder" type="submit">${PLACE_LABEL}</button>
+  <div class="cod-note">Nothing to pay now — pay in cash when your order arrives. You’ll get an order reference to track your parcel.</div></div></form></div>
   <aside class="summary-panel"><h3>Order summary</h3>
    <div style="display:flex;gap:12px;align-items:center;margin-bottom:17px"><img class="summary-product-image" src="${PRODUCT_CART_IMAGE}" alt="BARUBT Hair Care Essential Oil 30ml"><div><div style="font-size:12px;font-weight:800">${esc(productName)}</div><div style="font-size:10px;color:#aebba5">30ml × ${cartCount()}</div></div></div>
    <div class="summary-row"><span>Subtotal</span><strong id="summarySubtotal">${money(cartSubtotal())}</strong></div>
    <div class="summary-row"><span>Delivery</span><strong id="summaryShipping">Enter your city</strong></div>
    <div class="summary-row total"><span>Total</span><strong id="summaryTotal">${money(cartSubtotal())}</strong></div>
    <div class="shipping-help" id="shippingHelp">Delivery is calculated once you enter your city.</div>
-   <button class="btn-gold" type="button" id="quoteButton" style="width:100%;min-height:43px;padding:10px 14px;font-size:11px">Calculate Delivery</button></aside></div>`;
+   <button class="btn-ghost quote-btn" type="button" id="quoteButton">Calculate Delivery</button><div class="side-place"><div class="urge-line">You’re one step away from starting your 15-day hair ritual.</div><button class="btn-gold place-btn" type="submit" form="orderForm">${PLACE_LABEL}</button><div class="cod-note">Nothing to pay now — pay in cash when your order arrives. You’ll get an order reference to track your parcel.</div></div></aside></div>`;
   const city=$('#custCity');
   const cityKey=v=>Object.keys(cityProvince).find(c=>c.toLowerCase()===String(v||'').trim().toLowerCase());
   /* province keeps following the city until the customer picks a province themselves */
@@ -1255,7 +1335,7 @@ async function calculateShipping(showToast){
     const r=await api('/api/v1/checkout/quote',{method:'POST',body:{items:state.cart.map(i=>({variant_id:i.variant_id,quantity:i.quantity})),city}});
     if(seq!==quoteSeq||!$('#summaryTotal'))return false;
     state.quote=r;const ship=Number(r.shipping_paisa||0),total=Number(r.total_paisa??(cartSubtotal()+ship));
-    $('#summaryShipping').textContent=ship===0?'FREE':money(ship);$('#summaryTotal').textContent=money(total);
+    $('#summaryShipping').textContent=ship===0?'FREE':money(ship);$('#summaryTotal').textContent=money(total);popEl($('#summaryShipping'));popEl($('#summaryTotal'));
     $('#shippingHelp').textContent='Delivery charge confirmed by the store.';if(showToast)toast('Delivery calculated');return true;
   }catch(e){
     if(seq!==quoteSeq||!$('#summaryTotal'))return false;
@@ -1278,7 +1358,7 @@ async function submitOrder(ev){
   if(!customer.province)return err('Please select your province or region.',$('#custProvince'));
   if(!state.cart.length)return err('Your cart is empty.');
   const recent=activeRecentOrder();if(recent&&!state.repeatOrderConfirmed){state.pendingPurchase={quantity:cartCount(),destination:'checkout',alreadyInCart:true};showRepeatOrderPrompt(recent);return err('You already have an order in progress. Track it first, or choose to place another order.');}
-  const btn=$('#placeOrder');submitting=true;btn.disabled=true;btn.textContent='Placing your order…';
+  const btn={set disabled(v){$$('.place-btn').forEach(b=>b.disabled=v)},set textContent(v){$$('.place-btn').forEach(b=>b.textContent=v)}};submitting=true;btn.disabled=true;btn.textContent='Placing your order…';
   /* one key per attempt-set, kept until success so a retry can never create a duplicate order */
   const fallbackTotal=state.quote&&Number.isFinite(Number(state.quote.total_paisa))?Number(state.quote.total_paisa):cartSubtotal();
   const orderBody={customer,items:state.cart.map(i=>({variant_id:i.variant_id,quantity:i.quantity}))};
@@ -1303,7 +1383,7 @@ function showSuccess(order,phone){
   checkoutDone=true;setFlowSteps(3);setCheckoutBack('home','Store');
   $('#checkoutTitle').textContent='Order received';
   const ref=order.public_reference;
-  $('#checkoutContent').innerHTML=`<div class="success-panel"><div class="success-mark">✓</div><h2>Thank you for your order!</h2><p>Your BARUBT order is in. Keep your reference below — you’ll need it to track your parcel.</p><div class="order-reference" id="refText">${esc(ref)}</div><div><button class="link-btn" id="copyRef" type="button">Copy reference</button></div><p style="font-size:12px">Order total: <strong style="color:#f7dfa0">${order.total_paisa!=null?money(order.total_paisa):(order._fb!=null?money(order._fb):'—')}</strong> · Cash on delivery</p><ol class="next-steps"><li><i>1</i><span>We confirm your order and reach you on WhatsApp if we need anything.</span></li><li><i>2</i><span>Your parcel is packed and sent to your city.</span></li><li><i>3</i><span>Pay in cash when it arrives, then start your 15-day ritual.</span></li></ol><div class="success-actions"><button class="btn-gold" id="trackNow" type="button">Track this order</button><button class="btn-ghost" id="successDone" type="button">Continue browsing</button></div></div>`;
+  $('#checkoutContent').innerHTML=`<div class="success-panel"><div class="success-mark">✓<span class="confetti" aria-hidden="true">${Array.from({length:16},(_,i)=>`<i style="--a:${Math.round(i*360/16)}deg;--d:${70+((i*37)%50)}px;--s:${(.7+((i*13)%6)/10).toFixed(1)}s"></i>`).join('')}</span></div><h2>Thank you for your order!</h2><p>Your BARUBT order is in. Keep your reference below — you’ll need it to track your parcel.</p><div class="order-reference" id="refText">${esc(ref)}</div><div><button class="link-btn" id="copyRef" type="button">Copy reference</button></div><p style="font-size:12px">Order total: <strong style="color:#f7dfa0">${order.total_paisa!=null?money(order.total_paisa):(order._fb!=null?money(order._fb):'—')}</strong> · Cash on delivery</p><ol class="next-steps"><li><i>1</i><span>We confirm your order and reach you on WhatsApp if we need anything.</span></li><li><i>2</i><span>Your parcel is packed and sent to your city.</span></li><li><i>3</i><span>Pay in cash when it arrives, then start your 15-day ritual.</span></li></ol><div class="success-actions"><button class="btn-gold" id="trackNow" type="button">Track this order</button><button class="btn-ghost" id="successDone" type="button">Continue browsing</button></div></div>`;
   $('#successDone').addEventListener('click',()=>go('home',{replace:true}));
   $('#copyRef').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(ref);toast('Reference copied')}catch{toast('Select and copy the reference')}});
   $('#trackNow').addEventListener('click',()=>openTrack(ref,phone,true));
