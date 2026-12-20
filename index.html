@@ -520,8 +520,22 @@ button,a,[role=button]{touch-action:manipulation}
 
 
 /* ===== Stable Safari header, pinned reading progress and hidden scrollbars ===== */
-html,body,*{scrollbar-width:none!important;-ms-overflow-style:none!important}
-html::-webkit-scrollbar,body::-webkit-scrollbar,*::-webkit-scrollbar{display:none!important;width:0!important;height:0!important;background:transparent!important}
+/* touch devices keep the clean look; desktop gets a visible, brand-coloured scrollbar */
+@media (hover:none),(pointer:coarse){
+  html,body,*{scrollbar-width:none!important;-ms-overflow-style:none!important}
+  html::-webkit-scrollbar,body::-webkit-scrollbar,*::-webkit-scrollbar{display:none!important;width:0!important;height:0!important;background:transparent!important}
+}
+@media (hover:hover) and (pointer:fine){
+  html{scrollbar-gutter:stable;overflow-y:scroll}
+  @supports selector(::-webkit-scrollbar){
+    ::-webkit-scrollbar{width:14px;height:14px}
+    ::-webkit-scrollbar-track{background:#06140a;border-left:1px solid rgba(234,196,95,.12)}
+    ::-webkit-scrollbar-thumb{background:linear-gradient(180deg,#f8df8a,#c9992f);border-radius:10px;border:3px solid #06140a;min-height:56px}
+    ::-webkit-scrollbar-thumb:hover{background:linear-gradient(180deg,#fff0b3,#e6b94c)}
+    ::-webkit-scrollbar-corner{background:#06140a}
+  }
+  @supports not selector(::-webkit-scrollbar){html,*{scrollbar-width:auto;scrollbar-color:#c9992f #06140a}}
+}
 /* clip avoids creating a second scroll container, which can detach sticky elements in iOS Safari. */
 html,body{overflow-x:clip!important}
 .site-header{
@@ -1135,6 +1149,25 @@ async function postOrder(body,key){
   return api('/api/v1/orders',{method:'POST',body,headers:{'Idempotency-Key':key}});
 }
 
+/* ---------- cookies used against duplicate orders ---------- */
+const ck={
+  get(n){try{const m=document.cookie.match(new RegExp('(?:^|; )'+n+'=([^;]*)'));return m?decodeURIComponent(m[1]):null}catch{return null}},
+  set(n,v,sec){try{document.cookie=n+'='+encodeURIComponent(v)+'; Max-Age='+sec+'; Path=/; SameSite=Lax'+(location.protocol==='https:'?'; Secure':'')}catch{}},
+  del(n){this.set(n,'',0)}
+};
+/* cookie first, with browser storage as a back-up for visitors who block cookies */
+const dup={
+  get(n){const v=ck.get(n);if(v!=null)return v;try{const o=JSON.parse(localStorage.getItem(n)||'null');if(o&&o.exp>Date.now())return o.v}catch{}return null},
+  set(n,v,sec){ck.set(n,v,sec);try{localStorage.setItem(n,JSON.stringify({v,exp:Date.now()+sec*1000}))}catch{}},
+  del(n){ck.del(n);try{localStorage.removeItem(n)}catch{}}
+};
+const hash32=str=>{let h=5381;for(let i=0;i<str.length;i++)h=((h<<5)+h+str.charCodeAt(i))|0;return (h>>>0).toString(36)};
+const TAB_ID=Math.random().toString(36).slice(2,10);
+const ATTEMPT_COOKIE='barubt_attempt',LOCK_COOKIE='barubt_lock';
+/* is another tab of this browser placing an order right now? */
+const orderLockedElsewhere=()=>{const [t,ts]=(dup.get(LOCK_COOKIE)||'').split('.');return !!t&&t!==TAB_ID&&Date.now()-Number(ts)<30000};
+const releaseOrderLock=()=>{if((dup.get(LOCK_COOKIE)||'').startsWith(TAB_ID+'.'))dup.del(LOCK_COOKIE)};
+
 /* ---------- device fingerprint (used by the store to spot duplicate orders) ---------- */
 async function sha256Hex(text){const buf=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(text));return [...new Uint8Array(buf)].map(b=>b.toString(16).padStart(2,'0')).join('')}
 function persistentDeviceId(){
@@ -1446,13 +1479,22 @@ async function submitOrder(ev){
   const bad=validateAllFields();if(bad)return err(bad.msg,bad.el);
   if(!state.cart.length)return err('Your cart is empty.');
   const recent=activeRecentOrder();if(recent&&!state.repeatOrderConfirmed){state.pendingPurchase={quantity:cartCount(),destination:'checkout',alreadyInCart:true};showRepeatOrderPrompt(recent);return err('You already have an order in progress. Track it first, or choose to place another order.');}
+  if(orderLockedElsewhere())return err('Your order is already being placed in another tab. Please wait a moment.');
+  dup.set(LOCK_COOKIE,TAB_ID+'.'+Date.now(),60);
   const btn={set disabled(v){$$('.place-btn').forEach(b=>b.disabled=v)},set textContent(v){$$('.place-btn').forEach(b=>b.textContent=v)}};submitting=true;btn.disabled=true;btn.textContent='Placing your order…';
   /* one key per attempt-set, kept until success so a retry can never create a duplicate order */
   const fallbackTotal=state.quote&&Number.isFinite(Number(state.quote.total_paisa))?Number(state.quote.total_paisa):cartSubtotal();
   const orderBody={customer,items:state.cart.map(i=>({variant_id:i.variant_id,quantity:i.quantity}))};
   const orderSig=JSON.stringify(orderBody);
   /* a changed order gets a fresh key; an identical retry reuses it */
-  if(!submitOrder.key||submitOrder.sig!==orderSig){submitOrder.key='ord_'+Date.now().toString(36)+'_'+Math.random().toString(36).slice(2,10);submitOrder.sig=orderSig}
+  /* the key is also kept in a cookie, so a refresh or a lost connection followed by a retry reuses it and the store can never create a second order */
+  const sigHash=hash32(orderSig);
+  if(!submitOrder.key||submitOrder.sig!==orderSig){
+    let saved=null;try{saved=JSON.parse(dup.get(ATTEMPT_COOKIE)||'null')}catch{}
+    submitOrder.key=(saved&&saved.sig===sigHash&&saved.key&&Date.now()-Number(saved.ts)<30*60*1000&&saved.key)||('ord_'+Date.now().toString(36)+'_'+Math.random().toString(36).slice(2,10));
+    submitOrder.sig=orderSig;
+  }
+  dup.set(ATTEMPT_COOKIE,JSON.stringify({key:submitOrder.key,sig:sigHash,ts:Date.now()}),1800);
   try{
     const device_fingerprint=await getDeviceFingerprint();
     const resp=await postOrder(device_fingerprint?{...orderBody,device_fingerprint}:orderBody,submitOrder.key);
@@ -1463,12 +1505,12 @@ async function submitOrder(ev){
     store.set(CUSTOMER_KEY,{...customer,phone:customer.phone});
     rememberRecentOrder(ref,phone,order);
     track('order',Number(order.total_paisa)||fallbackTotal);
-    submitOrder.key=null;state.draft=null;state.cart=[];saveCart();state.quote=null;state.repeatOrderConfirmed=false;showSuccess(order,phone);
+    submitOrder.key=null;dup.del(ATTEMPT_COOKIE);state.draft=null;state.cart=[];saveCart();state.quote=null;state.repeatOrderConfirmed=false;showSuccess(order,phone);
   }catch(e){
     btn.disabled=false;btn.textContent=PLACE_LABEL;
-    if(e&&e.code==='ORDER_ALREADY_PLACED'){submitOrder.key=null;showAlreadyPlaced(e.details||{},phone);return}
+    if(e&&e.code==='ORDER_ALREADY_PLACED'){submitOrder.key=null;dup.del(ATTEMPT_COOKIE);showAlreadyPlaced(e.details||{},phone);return}
     $('#formError').textContent=e.message||'We could not place your order. Please try again.';
-  }finally{submitting=false}
+  }finally{submitting=false;releaseOrderLock()}
 }
 const ORDER_STATUS_TEXT={placed:'Order placed',confirmed:'Confirmed',packed:'Packed',dispatched:'Shipped',delivery_failed:'Delivery attempt failed'};
 /* ---------- live (real-time) checkout validation ---------- */
