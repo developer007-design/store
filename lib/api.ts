@@ -8,4 +8,5 @@ export async function api<T=any>(path:string, init:RequestInit={}):Promise<T>{
  return json?.data??json;
 }
 export const money=(p?:number|null)=>p==null?"":new Intl.NumberFormat("en-PK",{style:"currency",currency:"PKR",maximumFractionDigits:0}).format(p/100).replace("PKR","Rs.");
-export const imageUrl=(u?:string|null)=>!u? "": /^https?:\\/\\//i.test(u)?u:`${API_ROOT}${u.startsWith("/")?u:`/${u}`}`;
+export const imageUrl = (u?: string | null) =>
+  !u ? "" : /^https?:\/\//i.test(u) ? u : `${API_ROOT}${u.startsWith("/") ? u : `/${u}`}`;
