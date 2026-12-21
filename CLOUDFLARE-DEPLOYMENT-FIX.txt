@@ -1,0 +1,14 @@
+CLOUDFLARE DEPLOYMENT FIX
+
+This project is a Next.js Static HTML Export (next.config.ts uses output: "export").
+Deploy it to Cloudflare PAGES, not as a Worker via `npx wrangler deploy`.
+
+Cloudflare Pages settings:
+- Framework preset: Next.js (Static HTML Export)
+- Build command: npx next build
+- Build output directory: out
+- Root directory: / when package.json is at repository root
+  (use /store_project_work only if that folder is committed above package.json)
+
+Do not use a separate Wrangler/OpenNext Worker deploy command for this static export.
+See README.md for the complete steps and explanation of the pages-manifest.json error.
